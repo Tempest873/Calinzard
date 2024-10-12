@@ -10,7 +10,7 @@ import {
 	DialogTrigger,
 } from "../ui/dialog";
 import EmailForm from "./EmailForm";
-import { Email } from "@/lib/db/schema/emails";
+import type { Email } from "@/lib/db/schema/emails";
 
 export default function EmailModal({
 	email,
