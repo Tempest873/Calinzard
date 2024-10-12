@@ -1,5 +1,5 @@
 "use client";
-import { CompleteEmail } from "@/lib/db/schema/emails";
+import type { CompleteEmail } from "@/lib/db/schema/emails";
 import { trpc } from "@/lib/trpc/client";
 import EmailModal from "./EmailModal";
 

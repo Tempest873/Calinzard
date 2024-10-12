@@ -1,8 +1,8 @@
 "use client";
 
 import {
-	Email,
-	NewEmailParams,
+	type Email,
+	type NewEmailParams,
 	insertEmailParams,
 } from "@/lib/db/schema/emails";
 import { useForm } from "react-hook-form";
@@ -19,7 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc/client";
 import { Button } from "@/components/ui/button";
-import { z } from "zod";
+import type { z } from "zod";
 import {
 	Popover,
 	PopoverContent,
