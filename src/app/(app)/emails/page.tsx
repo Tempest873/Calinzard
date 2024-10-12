@@ -10,7 +10,7 @@ export default async function Emails() {
 	return (
 		<main>
 			<div className="flex justify-between">
-				<h1 className="font-semibold text-2xl my-2">Emails</h1>
+				<h1 className="my-2 font-semibold text-2xl">Emails</h1>
 				<NewEmailModal />
 			</div>
 			<EmailList emails={emails} />
