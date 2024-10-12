@@ -3,7 +3,8 @@
   "packages": [
     "shadcn-ui",
     "drizzle",
-    "lucia"
+    "lucia",
+    "trpc"
   ],
   "preferredPackageManager": "bun",
   "t3": false,
