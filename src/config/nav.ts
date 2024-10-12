@@ -1,4 +1,4 @@
-import { SidebarLink } from "@/components/SidebarItems";
+import type { SidebarLink } from "@/components/SidebarItems";
 import { Cog, Globe, User, HomeIcon } from "lucide-react";
 
 type AdditionalLinks = {
