@@ -24,7 +24,7 @@ export default function EmailList({ emails }: { emails: CompleteEmail[] }) {
 
 const Email = ({ email }: { email: CompleteEmail }) => {
 	return (
-		<li className="flex justify-between my-2">
+		<li className="my-2 flex justify-between">
 			<div className="w-full">
 				<div>{email.subject}</div>
 			</div>
@@ -36,10 +36,10 @@ const Email = ({ email }: { email: CompleteEmail }) => {
 const EmptyState = () => {
 	return (
 		<div className="text-center">
-			<h3 className="mt-2 text-sm font-semibold text-secondary-foreground">
+			<h3 className="mt-2 font-semibold text-secondary-foreground text-sm">
 				No emails
 			</h3>
-			<p className="mt-1 text-sm text-muted-foreground">
+			<p className="mt-1 text-muted-foreground text-sm">
 				Get started by creating a new email.
 			</p>
 			<div className="mt-6">
