@@ -1,5 +1,6 @@
 import { db } from "@/lib/db/index";
 import { type CompleteSavedEvent, savedEvents } from "@/lib/db/schema";
+import { type CompleteSavedEvent, savedEvents } from "@/lib/db/schema";
 import {
 	type SuggestedEventId,
 	suggestedEventIdSchema,
