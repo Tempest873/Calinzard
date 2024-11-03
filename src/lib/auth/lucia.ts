@@ -23,10 +23,10 @@ export const lucia = new Lucia(adapter, {
 			// attributes has the type of DatabaseUserAttributes
 			email: attributes.email,
 			name: attributes.name,
-            googleId: attributes.google_id,
+			googleId: attributes.google_id,
 		};
 	},
-    getSessionAttributes: (attributes) => {
+	getSessionAttributes: (attributes) => {
 		return {
 			// attributes has the type of DatabaseSessionAttributes
 			google_access_token: attributes.google_access_token,
@@ -47,14 +47,14 @@ declare module "lucia" {
 	interface Register {
 		Lucia: typeof lucia;
 		DatabaseUserAttributes: DatabaseUserAttributes;
-        DatabaseSessionAttributes: DatabaseSessionAttributes;
+		DatabaseSessionAttributes: DatabaseSessionAttributes;
 	}
 }
 
 interface DatabaseUserAttributes {
 	email: string;
 	name: string;
-    google_id: string;
+	google_id: string;
 }
 
 interface DatabaseSessionAttributes {
