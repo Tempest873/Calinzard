@@ -5,7 +5,9 @@ import { type Session, type User, Lucia } from "lucia";
 import { db } from "@/lib/db/index";
 
 import { DrizzlePostgreSQLAdapter } from "@lucia-auth/adapter-drizzle";
+import { Google } from "arctic";
 import { sessions, users } from "../db/schema/auth";
+import { env } from "../env.mjs";
 
 export const adapter = new DrizzlePostgreSQLAdapter(db, sessions, users);
 
@@ -21,20 +23,45 @@ export const lucia = new Lucia(adapter, {
 			// attributes has the type of DatabaseUserAttributes
 			email: attributes.email,
 			name: attributes.name,
+            googleId: attributes.google_id,
+		};
+	},
+    getSessionAttributes: (attributes) => {
+		return {
+			// attributes has the type of DatabaseSessionAttributes
+			google_access_token: attributes.google_access_token,
+			google_refresh_token: attributes.google_refresh_token,
+			google_access_token_expires_at: attributes.google_access_token_expires_at,
+			google_id_token: attributes.google_id_token,
 		};
 	},
 });
+
+export const google = new Google(
+	env.GOOGLE_CLIENT_ID,
+	env.GOOGLE_CLIENT_SECRET,
+	`${env.BASE_URL}/api/auth/callback/google`,
+);
 
 declare module "lucia" {
 	interface Register {
 		Lucia: typeof lucia;
 		DatabaseUserAttributes: DatabaseUserAttributes;
+        DatabaseSessionAttributes: DatabaseSessionAttributes;
 	}
 }
 
 interface DatabaseUserAttributes {
 	email: string;
 	name: string;
+    google_id: string;
+}
+
+interface DatabaseSessionAttributes {
+	google_access_token: string;
+	google_refresh_token: string | null;
+	google_access_token_expires_at: Date;
+	google_id_token: string;
 }
 
 export const validateRequest = cache(
