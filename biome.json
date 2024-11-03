@@ -23,6 +23,9 @@
 			"correctness": {
 				"noUnsafeOptionalChaining": "warn"
 			},
+			"style": {
+				"noNonNullAssertion": "warn"
+			},
 			"nursery": {
 				"useSortedClasses": "warn"
 			}
