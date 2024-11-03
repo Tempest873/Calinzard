@@ -1,4 +1,5 @@
 import { db } from "@/lib/db/index";
+import { type CompleteSavedEvent, savedEvents } from "@/lib/db/schema";
 import {
 	type SuggestedEventId,
 	suggestedEventIdSchema,
@@ -29,4 +30,25 @@ export const getSuggestedEventById = async (id: SuggestedEventId) => {
 	if (row === undefined) return {};
 	const s = row;
 	return { suggestedEvent: s };
+};
+
+export const getSuggestedEventByIdWithSavedEvents = async (
+	id: SuggestedEventId,
+) => {
+	const { id: suggestedEventId } = suggestedEventIdSchema.parse({ id });
+	const rows = await db
+		.select({ suggestedEvent: suggestedEvents, savedEvent: savedEvents })
+		.from(suggestedEvents)
+		.where(eq(suggestedEvents.id, suggestedEventId))
+		.leftJoin(
+			savedEvents,
+			eq(suggestedEvents.id, savedEvents.suggestedEventId),
+		);
+	if (rows.length === 0) return {};
+	const r = rows[0].suggestedEvent;
+	const rs = rows
+		.filter((r) => r.savedEvent !== null)
+		.map((s) => s.savedEvent) as CompleteSavedEvent[];
+
+	return { suggestedEvent: r, savedEvents: rs };
 };
