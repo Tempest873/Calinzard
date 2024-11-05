@@ -6,6 +6,7 @@ export const users = pgTable("user", {
 	email: text("email").notNull().unique(),
 	hashedPassword: text("hashed_password").notNull(),
 	name: text("name"),
+    google_id: text("google_id").unique().notNull(),
 });
 
 export const sessions = pgTable("session", {
@@ -17,6 +18,13 @@ export const sessions = pgTable("session", {
 		withTimezone: true,
 		mode: "date",
 	}).notNull(),
+    google_access_token: text("google_access_token").notNull(),
+	google_refresh_token: text("google_refresh_token"),
+	google_access_token_expires_at: timestamp("google_access_token_expires_at", {
+		withTimezone: true,
+		mode: "date",
+	}).notNull(),
+	google_id_token: text("google_id_token").notNull(),
 });
 
 export const authenticationSchema = z.object({
