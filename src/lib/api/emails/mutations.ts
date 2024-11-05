@@ -10,6 +10,7 @@ import {
 	emailIdSchema,
 } from "@/lib/db/schema/emails";
 import { getUserAuth } from "@/lib/auth/utils";
+import { z } from "zod";
 
 export const createEmail = async (email: NewEmailParams) => {
 	const { session } = await getUserAuth();
