@@ -17,5 +17,31 @@ export async function processGmailsAfterDate({
 	maxResults?: number;
 	date: Date;
 }) {
-	return;
+	const { session } = await getUserAuth();
+	const gmails = await getGmailsAfterDate({ token, maxResults, date });
+	const newEmails: NewEmail[] = gmails.map((email) => ({
+		...email,
+		userId: session?.user?.id!,
+		receivedAt: new Date(email.receivedAt),
+	}));
+	const insertedEmails = await db.insert(emails).values(newEmails).returning();
+	// const extractedEvents: NewSuggestedEvent[] = [];
+	const insertedEvents: NewSuggestedEvent[] = [];
+	for (const email of newEmails) {
+		try {
+			const extractedEvents = await extractEventsFromEmail(email);
+			console.log(extractedEvents);
+			if (extractedEvents.length === 0) {
+				continue;
+			}
+			const ie = await db
+				.insert(suggestedEvents)
+				.values(extractedEvents)
+				.returning();
+			insertedEvents.push(...ie);
+		} catch (error) {
+			console.error(error);
+		}
+	}
+	return { emails: insertedEmails, events: insertedEvents };
 }
