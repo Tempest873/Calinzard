@@ -7,7 +7,7 @@ import {
 	suggestedEvents,
 } from "@/lib/db/schema";
 import { extractEventsFromEmail } from "./extractEventsFromEmail";
-//import { getGmailsAfterDate } from "./getGmailsAfterDate";
+import { getGmailsAfterDate } from "./getGmailsAfterDate";
 export async function processGmailsAfterDate({
 	token,
 	maxResults = 75,
