@@ -1,65 +1,71 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
-import { createInsertSchema, createSelectSchema } from "drizzle-zod";
+import {
+	acceptSuggestedEvent,
+	bulkAcceptSuggestedEvents,
+	bulkRejectSuggestedEvents,
+	createSuggestedEvent,
+	deleteSuggestedEvent,
+	rejectSuggestedEvent,
+	updateSuggestedEvent,
+} from "@/lib/api/suggestedEvents/mutations";
+import {
+	getPendingSuggestedEvents,
+	getSuggestedEventById,
+	getSuggestedEvents,
+} from "@/lib/api/suggestedEvents/queries";
+import {
+	insertSuggestedEventParams,
+	suggestedEventIdSchema,
+	updateSuggestedEventParams,
+} from "@/lib/db/schema/suggestedEvents";
+import { publicProcedure, router } from "@/lib/server/trpc";
 import { z } from "zod";
 
-import type { getSuggestedEvents } from "@/lib/api/suggestedEvents/queries";
+export const suggestedEventsRouter = router({
+	getSuggestedEvents: publicProcedure.query(async () => {
+		return getSuggestedEvents();
+	}),
+	getPendingSuggestedEvents: publicProcedure.query(async () => {
+		return getPendingSuggestedEvents();
+	}),
+	getSuggestedEventById: publicProcedure
+		.input(suggestedEventIdSchema)
+		.query(async ({ input }) => {
+			return getSuggestedEventById(input.id);
+		}),
+	createSuggestedEvent: publicProcedure
+		.input(insertSuggestedEventParams)
+		.mutation(async ({ input }) => {
+			return createSuggestedEvent(input);
+		}),
+	updateSuggestedEvent: publicProcedure
+		.input(updateSuggestedEventParams)
+		.mutation(async ({ input }) => {
+			return updateSuggestedEvent(input.id, input);
+		}),
+	deleteSuggestedEvent: publicProcedure
+		.input(suggestedEventIdSchema)
+		.mutation(async ({ input }) => {
+			return deleteSuggestedEvent(input.id);
+		}),
 
-import { nanoid, timestamps } from "@/lib/utils";
-
-export const suggestedEvents = pgTable("suggested_events", {
-	id: varchar("id", { length: 191 })
-		.primaryKey()
-		.$defaultFn(() => nanoid()),
-	title: text("title").notNull(),
-	description: text("description").notNull(),
-	start: timestamp("start").notNull(),
-	end: timestamp("end"),
-	location: text("location"),
-	registrationLink: text("registration_link"),
-	associatedOrganization: text("associated_organization"),
-
-	status: text("status", { enum: ["pending", "approved", "rejected"] })
-		.notNull()
-		.default("pending"),
-
-	createdAt: timestamp("created_at").notNull().default(sql`now()`),
-	updatedAt: timestamp("updated_at").notNull().default(sql`now()`),
+	acceptSuggestedEvent: publicProcedure
+		.input(suggestedEventIdSchema)
+		.mutation(async ({ input }) => {
+			return acceptSuggestedEvent(input.id);
+		}),
+	bulkAcceptSuggestedEvents: publicProcedure
+		.input(z.object({ ids: z.array(suggestedEventIdSchema.shape.id) }))
+		.mutation(async ({ input: { ids } }) => {
+			return bulkAcceptSuggestedEvents(ids);
+		}),
+	rejectSuggestedEvent: publicProcedure
+		.input(suggestedEventIdSchema)
+		.mutation(async ({ input }) => {
+			return rejectSuggestedEvent(input.id);
+		}),
+	bulkRejectSuggestedEvents: publicProcedure
+		.input(z.object({ ids: z.array(suggestedEventIdSchema.shape.id) }))
+		.mutation(async ({ input: { ids } }) => {
+			return bulkRejectSuggestedEvents(ids);
+		}),
 });
-
-// Schema for suggestedEvents - used to validate API requests
-const baseSchema = createSelectSchema(suggestedEvents).omit(timestamps);
-
-export const insertSuggestedEventSchema =
-	createInsertSchema(suggestedEvents).omit(timestamps);
-export const insertSuggestedEventParams = baseSchema
-	.extend({
-		start: z.coerce.string().min(1),
-		end: z.coerce.string().min(1),
-	})
-	.omit({
-		id: true,
-	});
-
-export const updateSuggestedEventSchema = baseSchema;
-export const updateSuggestedEventParams = baseSchema.extend({
-	start: z.coerce.string().min(1),
-	end: z.coerce.string().min(1),
-});
-export const suggestedEventIdSchema = baseSchema.pick({ id: true });
-
-// Types for suggestedEvents - used to type API request params and within Components
-export type SuggestedEvent = typeof suggestedEvents.$inferSelect;
-export type NewSuggestedEvent = z.infer<typeof insertSuggestedEventSchema>;
-export type NewSuggestedEventParams = z.infer<
-	typeof insertSuggestedEventParams
->;
-export type UpdateSuggestedEventParams = z.infer<
-	typeof updateSuggestedEventParams
->;
-export type SuggestedEventId = z.infer<typeof suggestedEventIdSchema>["id"];
-
-// this type infers the return from getSuggestedEvents() - meaning it will include any joins
-export type CompleteSuggestedEvent = Awaited<
-	ReturnType<typeof getSuggestedEvents>
->["suggestedEvents"][number];
