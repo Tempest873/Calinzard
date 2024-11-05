@@ -18,6 +18,7 @@
 		"db:check": "drizzle-kit check"
 	},
 	"dependencies": {
+		"@ai-sdk/openai": "^0.0.72",
 		"@hookform/resolvers": "^3.9.0",
 		"@lucia-auth/adapter-drizzle": "^1.1.0",
 		"@node-rs/argon2": "^2.0.0",
@@ -37,6 +38,7 @@
 		"@trpc/next": "^10.37.1",
 		"@trpc/react-query": "^10.37.1",
 		"@trpc/server": "^10.37.1",
+		"ai": "^3.4.33",
 		"arctic": "^2.2.1",
 		"biome": "^0.3.3",
 		"chrono-node": "^2.7.7",
