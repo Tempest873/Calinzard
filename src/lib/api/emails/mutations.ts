@@ -28,6 +28,24 @@ export const createEmail = async (email: NewEmailParams) => {
 	}
 };
 
+export const createMultipleEmails = async (
+	unparsedEmails: NewEmailParams[],
+) => {
+	const { session } = await getUserAuth();
+	try {
+		const parsedEmails = z.array(insertEmailSchema).parse(unparsedEmails);
+		const newEmails = parsedEmails.map((email) =>
+			insertEmailSchema.parse({ ...email, userId: session?.user?.id }),
+		);
+		const e = await db.insert(emails).values(newEmails).returning();
+		return { emails: e };
+	} catch (err) {
+		const message = (err as Error).message ?? "Error, please try again";
+		console.error(message);
+		throw { error: message };
+	}
+};
+
 export const updateEmail = async (id: EmailId, email: UpdateEmailParams) => {
 	const { session } = await getUserAuth();
 	const { id: emailId } = emailIdSchema.parse({ id });
