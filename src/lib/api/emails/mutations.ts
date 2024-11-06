@@ -1,15 +1,15 @@
+import { getUserAuth } from "@/lib/auth/utils";
 import { db } from "@/lib/db/index";
-import { and, eq } from "drizzle-orm";
 import {
 	type EmailId,
 	type NewEmailParams,
 	type UpdateEmailParams,
-	updateEmailSchema,
-	insertEmailSchema,
-	emails,
 	emailIdSchema,
+	emails,
+	insertEmailSchema,
+	updateEmailSchema,
 } from "@/lib/db/schema/emails";
-import { getUserAuth } from "@/lib/auth/utils";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
 export const createEmail = async (email: NewEmailParams) => {

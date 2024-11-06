@@ -1,7 +1,7 @@
 import EmailList from "@/components/emails/EmailList";
 import NewEmailModal from "@/components/emails/EmailModal";
-import { api } from "@/lib/trpc/api";
 import { checkAuth } from "@/lib/auth/utils";
+import { api } from "@/lib/trpc/api";
 
 export default async function Emails() {
 	await checkAuth();
