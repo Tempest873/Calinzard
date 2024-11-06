@@ -42,9 +42,9 @@ export const checkAuth = async () => {
 
 export const genericError = { error: "Error, please try again." };
 
-export const setAuthCookie = (cookie: Cookie) => {
+export const setAuthCookie = async (cookie: Cookie) => {
 	// cookies().set(cookie.name, cookie.value, cookie.attributes); // <- suggested approach from the docs, but does not work with `next build` locally
-	cookies().set(cookie);
+	(await cookies()).set(cookie);
 };
 
 const getErrorMessage = (errors: any): string => {

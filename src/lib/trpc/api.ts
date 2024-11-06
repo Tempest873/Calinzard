@@ -19,10 +19,10 @@ import { cache } from "react";
 
 import SuperJSON from "superjson";
 
-const createContext = cache(() => {
+const createContext = cache(async () => {
 	return createTRPCContext({
 		headers: new Headers({
-			cookie: cookies().toString(),
+			cookie: (await cookies()).toString(),
 			"x-trpc-source": "rsc",
 		}),
 	});

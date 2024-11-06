@@ -51,7 +51,7 @@ export async function signInAction(
 
 		const session = await lucia.createSession(existingUser.id, {});
 		const sessionCookie = lucia.createSessionCookie(session.id);
-		setAuthCookie(sessionCookie);
+		await setAuthCookie(sessionCookie);
 
 		return redirect("/dashboard");
 	} catch (e) {
@@ -82,7 +82,7 @@ export async function signUpAction(
 
 	const session = await lucia.createSession(userId, {});
 	const sessionCookie = lucia.createSessionCookie(session.id);
-	setAuthCookie(sessionCookie);
+	await setAuthCookie(sessionCookie);
 	return redirect("/dashboard");
 }
 
@@ -97,7 +97,7 @@ export async function signOutAction(): Promise<ActionResult> {
 	await lucia.invalidateSession(session.id);
 
 	const sessionCookie = lucia.createBlankSessionCookie();
-	setAuthCookie(sessionCookie);
+	await setAuthCookie(sessionCookie);
 	redirect("/sign-in");
 }
 

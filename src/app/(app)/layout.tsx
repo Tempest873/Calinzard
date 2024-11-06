@@ -6,15 +6,17 @@ import { checkAuth } from "@/lib/auth/utils";
 import TrpcProvider from "@/lib/trpc/Provider";
 import { cookies } from "next/headers";
 import Link from "next/link";
+
 export default async function AppLayout({
 	children,
 }: {
 	children: React.ReactNode;
 }) {
 	await checkAuth();
+	const cookiesString = (await cookies()).toString();
 	return (
 		<main>
-			<TrpcProvider cookies={cookies().toString()}>
+			<TrpcProvider cookies={cookiesString}>
 				<div className="flex h-screen flex-col">
 					<header className="sticky top-0 z-50 flex min-h-14 w-full items-center border-border/40 bg-background/95 px-4 shadow backdrop-blur supports-[backdrop-filter]:bg-background/60 lg:px-6">
 						<Logo />
