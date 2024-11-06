@@ -5,15 +5,13 @@ import { cookies } from "next/headers";
 export async function GET(): Promise<Response> {
 	const state = generateState();
 	const codeVerifier = generateCodeVerifier();
-	const url = await google.createAuthorizationURL(state, codeVerifier, {
-		scopes: [
-			"openid",
-			"profile",
-			"email",
-			"https://www.googleapis.com/auth/gmail.readonly",
-			"https://www.googleapis.com/auth/calendar.events",
-		],
-	});
+	const url = google.createAuthorizationURL(state, codeVerifier, [
+		"openid",
+		"profile",
+		"email",
+		"https://www.googleapis.com/auth/gmail.readonly",
+		"https://www.googleapis.com/auth/calendar.events",
+	]);
 
 	(await cookies()).set("google_oauth_state", state, {
 		path: "/",
