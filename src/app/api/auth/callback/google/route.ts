@@ -14,7 +14,7 @@ export async function GET(request: Request): Promise<Response> {
 
 	const storedState =
 		(await cookies()).get("google_oauth_state")?.value ?? null;
-	const storedCodeVerifier =
+	const codeVerifier =
 		(await cookies()).get("google_code_verifier")?.value ?? null;
 
 	if (
@@ -22,7 +22,7 @@ export async function GET(request: Request): Promise<Response> {
 		!state ||
 		!storedState ||
 		state !== storedState ||
-		!storedCodeVerifier
+		!codeVerifier
 	) {
 		return new Response(null, {
 			status: 400,
@@ -30,10 +30,7 @@ export async function GET(request: Request): Promise<Response> {
 	}
 
 	try {
-		const tokens = await google.validateAuthorizationCode(
-			code,
-			storedCodeVerifier,
-		);
+		const tokens = await google.validateAuthorizationCode(code, codeVerifier);
 		const { accessToken, refreshToken, accessTokenExpiresAt, idToken } = tokens;
 		const googleUserResponse = await fetch(
 			"https://openidconnect.googleapis.com/v1/userinfo",
