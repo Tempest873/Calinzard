@@ -39,7 +39,7 @@ export async function GET(request: Request): Promise<Response> {
 			"https://openidconnect.googleapis.com/v1/userinfo",
 			{
 				headers: {
-					Authorization: `Bearer ${tokens.accessToken}`,
+					Authorization: `Bearer ${accessToken()}`,
 				},
 			},
 		);
@@ -66,10 +66,10 @@ export async function GET(request: Request): Promise<Response> {
 
 		if (existingUser) {
 			const session = await lucia.createSession(existingUser.id, {
-				google_access_token: accessToken,
-				google_refresh_token: refreshToken,
-				google_access_token_expires_at: accessTokenExpiresAt,
-				google_id_token: idToken,
+				google_access_token: accessToken(),
+				google_refresh_token: refreshToken(),
+				google_access_token_expires_at: accessTokenExpiresAt(),
+				google_id_token: idToken(),
 			});
 			const sessionCookie = lucia.createSessionCookie(session.id);
 			(await cookies()).set(
@@ -94,10 +94,10 @@ export async function GET(request: Request): Promise<Response> {
 		});
 
 		const session = await lucia.createSession(userId, {
-			google_access_token: accessToken,
-			google_refresh_token: refreshToken,
-			google_access_token_expires_at: accessTokenExpiresAt,
-			google_id_token: idToken,
+			google_access_token: accessToken(),
+			google_refresh_token: refreshToken(),
+			google_access_token_expires_at: accessTokenExpiresAt(),
+			google_id_token: idToken(),
 		});
 		const sessionCookie = lucia.createSessionCookie(session.id);
 		(await cookies()).set(
