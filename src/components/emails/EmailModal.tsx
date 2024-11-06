@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import type { Email } from "@/lib/db/schema/emails";
+import { useState } from "react";
 import {
 	Dialog,
 	DialogContent,
@@ -10,7 +11,6 @@ import {
 	DialogTrigger,
 } from "../ui/dialog";
 import EmailForm from "./EmailForm";
-import type { Email } from "@/lib/db/schema/emails";
 
 export default function EmailModal({
 	email,
