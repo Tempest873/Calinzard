@@ -115,7 +115,7 @@ export default function LandingPage() {
 								</div>
 							</div>
 							<Image
-								src="/logo.jpg"
+								src="/logo.png"
 								alt="EventFlow illustration"
 								width={700} // Adjust as needed
 								height={500} // Adjust as needed

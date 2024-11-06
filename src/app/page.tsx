@@ -35,7 +35,7 @@ export default async function LandingPage() {
 					<div className="container px-4 md:px-6">
 						<div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_500px]">
 							<Image
-								src="/logo.jpg"
+								src="/logo.png"
 								alt="EventFlow illustration"
 								width={700} // Adjust as needed
 								height={500} // Adjust as needed
