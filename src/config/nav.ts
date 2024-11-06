@@ -1,5 +1,13 @@
 import type { SidebarLink } from "@/components/SidebarItems";
-import { Cog, Globe, HomeIcon, User } from "lucide-react";
+import {
+	Bookmark,
+	Calendar,
+	Cog,
+	HomeIcon,
+	Mail,
+	Rocket,
+	User,
+} from "lucide-react";
 
 type AdditionalLinks = {
 	title: string;
@@ -14,12 +22,32 @@ export const defaultLinks: SidebarLink[] = [
 
 export const additionalLinks: AdditionalLinks[] = [
 	{
-		title: "Entities",
+		title: "Emails",
 		links: [
+			{
+				href: "/launch",
+				title: "Launch",
+				icon: Rocket,
+			},
 			{
 				href: "/emails",
 				title: "Emails",
-				icon: Globe,
+				icon: Mail,
+			},
+		],
+	},
+	{
+		title: "Events",
+		links: [
+			{
+				href: "/suggested-events",
+				title: "Suggested Events",
+				icon: Calendar,
+			},
+			{
+				href: "/saved-events",
+				title: "Saved Events",
+				icon: Bookmark,
 			},
 		],
 	},
