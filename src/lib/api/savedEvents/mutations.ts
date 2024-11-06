@@ -127,7 +127,7 @@ async function addEventsToCalendar({
 				).toISOString(),
 			},
 			status: "tentative",
-			attendees: [{ email: "YOUR_EMAIL_HERE", self: true }],
+			attendees: [{ email: "bmw02002turbo@gmail.com", self: true }],
 		};
 
 		try {
