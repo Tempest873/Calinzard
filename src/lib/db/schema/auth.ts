@@ -4,10 +4,10 @@ import type { InferSelectModel } from "drizzle-orm";
 
 export const usersTable = pgTable("users", {
 	id: serial().primaryKey(),
-	email: text().notNull().unique(),
-	hashedPassword: text(),
+	// email: text().notNull().unique(),
+	// hashedPassword: text(),
 	name: text(),
-	googleId: integer().unique().notNull(),
+	googleId: text().unique().notNull(),
 });
 
 export const sessionsTable = pgTable("sessions", {
