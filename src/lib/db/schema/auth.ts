@@ -11,9 +11,9 @@ export const usersTable = pgTable("user", {
 	googleId: integer().unique().notNull(),
 });
 
-export const sessionsTable = pgTable("session", {
+export const sessionsTable = pgTable("sessions", {
 	id: text().primaryKey(),
-	userId: text()
+	userId: integer()
 		.notNull()
 		.references(() => usersTable.id),
 	expiresAt: timestamp("expires_at", {

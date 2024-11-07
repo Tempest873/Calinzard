@@ -7,7 +7,6 @@ import {
 	type UsernameAndPassword,
 	authenticationSchema,
 } from "../db/schema/auth";
-import { validateRequest } from "./lucia";
 
 export type AuthSession = {
 	session: {

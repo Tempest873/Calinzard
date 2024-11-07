@@ -7,7 +7,6 @@ import { db } from "@/lib/db/index";
 import { eq } from "drizzle-orm";
 import { generateId } from "lucia";
 import { Argon2id } from "oslo/password";
-import { lucia, validateRequest } from "../auth/lucia";
 
 import {
 	genericError,
