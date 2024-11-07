@@ -1,13 +1,14 @@
-import { text, timestamp } from "drizzle-orm/pg-core";
+import { integer, serial, text, timestamp } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import { pgTable } from "./pgTable";
+import type { InferSelectModel } from "drizzle-orm";
 
 export const usersTable = pgTable("user", {
-	id: text().primaryKey(),
+	id: serial().primaryKey(),
 	email: text().notNull().unique(),
 	hashedPassword: text(),
 	name: text(),
-	googleId: text().unique().notNull(),
+	googleId: integer().unique().notNull(),
 });
 
 export const sessionsTable = pgTable("session", {
@@ -41,4 +42,6 @@ export const updateUserSchema = z.object({
 	email: z.string().min(4).optional(),
 });
 
+export type User = InferSelectModel<typeof usersTable>;
+export type Session = InferSelectModel<typeof sessionsTable>;
 export type UsernameAndPassword = z.infer<typeof authenticationSchema>;
