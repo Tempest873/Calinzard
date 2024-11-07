@@ -1,22 +1,14 @@
+import { env } from "@/lib/env.mjs";
+import { createTRPCContext } from "@/lib/trpc/init";
+import { appRouter } from "@/lib/trpc/routers/_app";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 
-import { env } from "@/lib/env.mjs";
-import { appRouter } from "@/lib/server/routers/_app";
-import { createTRPCContext } from "@/lib/trpc/context";
-import type { NextRequest } from "next/server";
-
-const createContext = async (req: NextRequest) => {
-	return createTRPCContext({
-		headers: req.headers,
-	});
-};
-
-const handler = (req: NextRequest) =>
+const handler = (req: Request) =>
 	fetchRequestHandler({
 		endpoint: "/api/trpc",
 		req,
 		router: appRouter,
-		createContext: () => createContext(req),
+		createContext: createTRPCContext,
 		onError:
 			env.NODE_ENV === "development"
 				? ({ path, error }) => {
