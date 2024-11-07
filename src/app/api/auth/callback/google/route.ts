@@ -1,6 +1,6 @@
 import { google, lucia } from "@/lib/auth/lucia";
 import { db } from "@/lib/db";
-import { users } from "@/lib/db/schema/auth";
+import { usersTable } from "@/lib/db/schema/auth";
 import { OAuth2RequestError } from "arctic";
 import { eq } from "drizzle-orm";
 import { generateId } from "lucia";
@@ -58,7 +58,7 @@ export async function GET(request: Request): Promise<Response> {
 			.parse(googleUserUnparsed);
 
 		const existingUser = await db.query.users.findFirst({
-			where: eq(users.google_id, googleUser.id),
+			where: eq(usersTable.google_id, googleUser.id),
 		});
 
 		if (existingUser) {
@@ -83,7 +83,7 @@ export async function GET(request: Request): Promise<Response> {
 		}
 
 		const userId = generateId(15);
-		await db.insert(users).values({
+		await db.insert(usersTable).values({
 			id: userId,
 			email: googleUser.email,
 			name: googleUser.name,

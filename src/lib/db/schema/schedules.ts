@@ -1,11 +1,10 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
+import { text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import type { z } from "zod";
-
 import type { getSchedules } from "@/lib/api/schedules/queries";
-
 import { nanoid, timestamps } from "@/lib/utils";
+import { pgTable } from "./pgTable";
 
 export const schedules = pgTable("schedules", {
 	id: varchar("id", { length: 191 })

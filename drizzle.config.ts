@@ -8,4 +8,5 @@ export default {
 	dbCredentials: {
 		url: env.DATABASE_URL,
 	},
+	tablesFilter: ["emails_*"],
 } satisfies Config;

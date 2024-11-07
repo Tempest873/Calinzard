@@ -1,11 +1,11 @@
 import type { getSavedEvents } from "@/lib/api/savedEvents/queries";
+import { nanoid, timestamps } from "@/lib/utils";
 import { sql } from "drizzle-orm";
-import { pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
+import { text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
+import { pgTable } from "./pgTable";
 import { suggestedEvents } from "./suggestedEvents";
-
-import { nanoid, timestamps } from "@/lib/utils";
 
 export const savedEvents = pgTable("saved_events", {
 	id: varchar("id", { length: 191 })

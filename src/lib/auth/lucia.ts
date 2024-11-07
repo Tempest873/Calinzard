@@ -6,10 +6,14 @@ import { Lucia, type Session, type User } from "lucia";
 
 import { DrizzlePostgreSQLAdapter } from "@lucia-auth/adapter-drizzle";
 import { Google } from "arctic";
-import { sessions, users } from "../db/schema/auth";
+import { sessionsTable, usersTable } from "../db/schema/auth";
 import { env } from "../env.mjs";
 
-export const adapter = new DrizzlePostgreSQLAdapter(db, sessions, users);
+export const adapter = new DrizzlePostgreSQLAdapter(
+	db,
+	sessionsTable,
+	usersTable,
+);
 
 export const lucia = new Lucia(adapter, {
 	sessionCookie: {
