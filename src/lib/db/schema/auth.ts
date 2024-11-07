@@ -1,6 +1,5 @@
-import { integer, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { integer, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
 import { z } from "zod";
-import { pgTable } from "./pgTable";
 import type { InferSelectModel } from "drizzle-orm";
 
 export const usersTable = pgTable("user", {

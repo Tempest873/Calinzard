@@ -1,8 +1,7 @@
 import { sql } from "drizzle-orm";
-import { text, timestamp, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
 import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
-import { pgTable } from "./pgTable";
 
 import type { getEmails } from "@/lib/api/emails/queries";
 
