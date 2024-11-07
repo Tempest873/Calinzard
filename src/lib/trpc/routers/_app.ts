@@ -4,8 +4,9 @@ import { launchRouter } from "./launch";
 import { savedEventsRouter } from "./savedEvents";
 import { schedulesRouter } from "./schedules";
 import { suggestedEventsRouter } from "./suggestedEvents";
+import { createTRPCRouter } from "../init";
 
-export const appRouter = router({
+export const appRouter = createTRPCRouter({
 	suggestedEvents: suggestedEventsRouter,
 	savedEvents: savedEventsRouter,
 	schedules: schedulesRouter,

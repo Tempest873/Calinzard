@@ -14,42 +14,42 @@ import {
 	savedEventIdSchema,
 	updateSavedEventParams,
 } from "@/lib/db/schema/savedEvents";
-import { publicProcedure, router } from "@/lib/server/trpc";
+import { baseProcedure, createTRPCRouter } from "../init";
 import { z } from "zod";
 
-export const savedEventsRouter = router({
-	getSavedEvents: publicProcedure.query(async () => {
+export const savedEventsRouter = createTRPCRouter({
+	getSavedEvents: baseProcedure.query(async () => {
 		return getSavedEvents();
 	}),
-	getPendingSavedEvents: publicProcedure.query(async () => {
+	getPendingSavedEvents: baseProcedure.query(async () => {
 		return getPendingSavedEvents();
 	}),
-	getSavedEventById: publicProcedure
+	getSavedEventById: baseProcedure
 		.input(savedEventIdSchema)
 		.query(async ({ input }) => {
 			return getSavedEventById(input.id);
 		}),
-	createSavedEvent: publicProcedure
+	createSavedEvent: baseProcedure
 		.input(insertSavedEventParams)
 		.mutation(async ({ input }) => {
 			return createSavedEvent(input);
 		}),
-	updateSavedEvent: publicProcedure
+	updateSavedEvent: baseProcedure
 		.input(updateSavedEventParams)
 		.mutation(async ({ input }) => {
 			return updateSavedEvent(input.id, input);
 		}),
-	deleteSavedEvent: publicProcedure
+	deleteSavedEvent: baseProcedure
 		.input(savedEventIdSchema)
 		.mutation(async ({ input }) => {
 			return deleteSavedEvent(input.id);
 		}),
-	exportSavedEvent: publicProcedure
+	exportSavedEvent: baseProcedure
 		.input(savedEventIdSchema)
 		.mutation(async ({ input }) => {
 			return bulkExportSavedEvents([input.id]);
 		}),
-	bulkExportSavedEvents: publicProcedure
+	bulkExportSavedEvents: baseProcedure
 		.input(z.object({ ids: z.array(savedEventIdSchema.shape.id) }))
 		.mutation(async ({ input: { ids } }) => {
 			return bulkExportSavedEvents(ids);

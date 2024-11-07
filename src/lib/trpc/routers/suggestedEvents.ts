@@ -17,53 +17,53 @@ import {
 	suggestedEventIdSchema,
 	updateSuggestedEventParams,
 } from "@/lib/db/schema/suggestedEvents";
-import { publicProcedure, router } from "@/lib/server/trpc";
 import { z } from "zod";
+import { baseProcedure, createTRPCRouter } from "../init";
 
-export const suggestedEventsRouter = router({
-	getSuggestedEvents: publicProcedure.query(async () => {
+export const suggestedEventsRouter = createTRPCRouter({
+	getSuggestedEvents: baseProcedure.query(async () => {
 		return getSuggestedEvents();
 	}),
-	getPendingSuggestedEvents: publicProcedure.query(async () => {
+	getPendingSuggestedEvents: baseProcedure.query(async () => {
 		return getPendingSuggestedEvents();
 	}),
-	getSuggestedEventById: publicProcedure
+	getSuggestedEventById: baseProcedure
 		.input(suggestedEventIdSchema)
 		.query(async ({ input }) => {
 			return getSuggestedEventById(input.id);
 		}),
-	createSuggestedEvent: publicProcedure
+	createSuggestedEvent: baseProcedure
 		.input(insertSuggestedEventParams)
 		.mutation(async ({ input }) => {
 			return createSuggestedEvent(input);
 		}),
-	updateSuggestedEvent: publicProcedure
+	updateSuggestedEvent: baseProcedure
 		.input(updateSuggestedEventParams)
 		.mutation(async ({ input }) => {
 			return updateSuggestedEvent(input.id, input);
 		}),
-	deleteSuggestedEvent: publicProcedure
+	deleteSuggestedEvent: baseProcedure
 		.input(suggestedEventIdSchema)
 		.mutation(async ({ input }) => {
 			return deleteSuggestedEvent(input.id);
 		}),
 
-	acceptSuggestedEvent: publicProcedure
+	acceptSuggestedEvent: baseProcedure
 		.input(suggestedEventIdSchema)
 		.mutation(async ({ input }) => {
 			return acceptSuggestedEvent(input.id);
 		}),
-	bulkAcceptSuggestedEvents: publicProcedure
+	bulkAcceptSuggestedEvents: baseProcedure
 		.input(z.object({ ids: z.array(suggestedEventIdSchema.shape.id) }))
 		.mutation(async ({ input: { ids } }) => {
 			return bulkAcceptSuggestedEvents(ids);
 		}),
-	rejectSuggestedEvent: publicProcedure
+	rejectSuggestedEvent: baseProcedure
 		.input(suggestedEventIdSchema)
 		.mutation(async ({ input }) => {
 			return rejectSuggestedEvent(input.id);
 		}),
-	bulkRejectSuggestedEvents: publicProcedure
+	bulkRejectSuggestedEvents: baseProcedure
 		.input(z.object({ ids: z.array(suggestedEventIdSchema.shape.id) }))
 		.mutation(async ({ input: { ids } }) => {
 			return bulkRejectSuggestedEvents(ids);
