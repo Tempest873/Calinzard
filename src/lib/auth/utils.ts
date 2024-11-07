@@ -37,7 +37,7 @@ export const getUserAuth = async (): Promise<AuthSession> => {
 };
 
 export const checkAuth = async () => {
-	const { session } = await validateRequest();
+	const { session } = await getCurrentSession();
 	if (!session) redirect("/sign-in");
 };
 

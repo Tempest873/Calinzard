@@ -15,6 +15,7 @@ import {
 	validateAuthFormData,
 } from "../auth/utils";
 import { updateUserSchema, usersTable } from "../db/schema/auth";
+import { getCurrentSession } from "../auth";
 
 interface ActionResult {
 	error: string;
@@ -86,7 +87,7 @@ export async function signUpAction(
 }
 
 export async function signOutAction(): Promise<ActionResult> {
-	const { session } = await validateRequest();
+	const { session } = await getCurrentSession();
 	if (!session) {
 		return {
 			error: "Unauthorized",
