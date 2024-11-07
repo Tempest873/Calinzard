@@ -7,36 +7,36 @@ import {
 	type UsernameAndPassword,
 	authenticationSchema,
 } from "../db/schema/auth";
-import { validateRequest } from "./lucia";
+import { getCurrentSession } from "../auth";
 
 export type AuthSession = {
 	session: {
 		user: {
-			id: string;
-			name?: string;
-			email?: string;
-			username?: string;
+			id: number;
+			email: string;
+			name: string | null;
 			googleAccessToken: string;
 		};
 	} | null;
 };
+
 export const getUserAuth = async (): Promise<AuthSession> => {
-	const { session, user } = await validateRequest();
-	if (!session) return { session: null };
+	const { session, user } = await getCurrentSession();
+	if (!session || !user) return { session: null };
 	return {
 		session: {
 			user: {
 				id: user.id,
 				email: user.email,
 				name: user.name,
-				googleAccessToken: session.google_access_token,
+				googleAccessToken: session.googleAccessToken,
 			},
 		},
 	};
 };
 
 export const checkAuth = async () => {
-	const { session } = await validateRequest();
+	const { session } = await getCurrentSession();
 	if (!session) redirect("/sign-in");
 };
 

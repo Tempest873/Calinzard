@@ -1,30 +1,30 @@
-import { pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { integer, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
 import { z } from "zod";
+import type { InferSelectModel } from "drizzle-orm";
 
-export const users = pgTable("user", {
-	id: text("id").primaryKey(),
-	email: text("email").notNull().unique(),
-	hashedPassword: text("hashed_password"),
-	name: text("name"),
-	google_id: text("google_id").unique().notNull(),
+export const usersTable = pgTable("users", {
+	id: serial().primaryKey(),
+	email: text().notNull().unique(),
+	// hashedPassword: text(),
+	name: text(),
+	googleId: text().unique().notNull(),
 });
 
-export const sessions = pgTable("session", {
-	id: text("id").primaryKey(),
-	userId: text("user_id")
+export const sessionsTable = pgTable("sessions", {
+	id: text().primaryKey(),
+	userId: integer()
 		.notNull()
-		.references(() => users.id),
+		.references(() => usersTable.id),
 	expiresAt: timestamp("expires_at", {
 		withTimezone: true,
 		mode: "date",
 	}).notNull(),
-	google_access_token: text("google_access_token").notNull(),
-	google_refresh_token: text("google_refresh_token"),
-	google_access_token_expires_at: timestamp("google_access_token_expires_at", {
+	googleAccessToken: text().notNull(),
+	googleRefreshToken: text(),
+	googleAccessTokenExpiresAt: timestamp("google_access_token_expires_at", {
 		withTimezone: true,
 		mode: "date",
 	}).notNull(),
-	google_id_token: text("google_id_token").notNull(),
 });
 
 export const authenticationSchema = z.object({
@@ -40,4 +40,6 @@ export const updateUserSchema = z.object({
 	email: z.string().min(4).optional(),
 });
 
+export type User = InferSelectModel<typeof usersTable>;
+export type Session = InferSelectModel<typeof sessionsTable>;
 export type UsernameAndPassword = z.infer<typeof authenticationSchema>;

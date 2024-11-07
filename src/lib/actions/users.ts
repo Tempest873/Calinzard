@@ -7,7 +7,6 @@ import { db } from "@/lib/db/index";
 import { eq } from "drizzle-orm";
 import { generateId } from "lucia";
 import { Argon2id } from "oslo/password";
-import { lucia, validateRequest } from "../auth/lucia";
 
 import {
 	genericError,
@@ -15,7 +14,8 @@ import {
 	setAuthCookie,
 	validateAuthFormData,
 } from "../auth/utils";
-import { updateUserSchema, users } from "../db/schema/auth";
+import { updateUserSchema, usersTable } from "../db/schema/auth";
+import { getCurrentSession } from "../auth";
 
 interface ActionResult {
 	error: string;
@@ -31,8 +31,8 @@ export async function signInAction(
 	try {
 		const [existingUser] = await db
 			.select()
-			.from(users)
-			.where(eq(users.email, data.email.toLowerCase()));
+			.from(usersTable)
+			.where(eq(usersTable.email, data.email.toLowerCase()));
 		if (!existingUser) {
 			return {
 				error: "Incorrect username or password",
@@ -71,7 +71,7 @@ export async function signUpAction(
 	const userId = generateId(15);
 
 	try {
-		await db.insert(users).values({
+		await db.insert(usersTable).values({
 			id: userId,
 			email: data.email,
 			hashedPassword,
@@ -87,7 +87,7 @@ export async function signUpAction(
 }
 
 export async function signOutAction(): Promise<ActionResult> {
-	const { session } = await validateRequest();
+	const { session } = await getCurrentSession();
 	if (!session) {
 		return {
 			error: "Unauthorized",
@@ -122,9 +122,9 @@ export async function updateUser(
 
 	try {
 		await db
-			.update(users)
+			.update(usersTable)
 			.set({ ...result.data })
-			.where(eq(users.id, session.user.id));
+			.where(eq(usersTable.id, session.user.id));
 		revalidatePath("/account");
 		return { success: true, error: "" };
 	} catch (e) {
