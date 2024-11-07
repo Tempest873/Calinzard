@@ -128,7 +128,7 @@ function UserAuthForm() {
 			</div>
 			<a
 				className={cn(buttonVariants({ variant: "outline" }))}
-				href="/api/auth/login/google"
+				href="/login/google"
 			>
 				{pending ? (
 					<Loader2 className="mr-2 h-4 w-4 animate-spin" />
