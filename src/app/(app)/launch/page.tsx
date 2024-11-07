@@ -28,7 +28,7 @@ const loadingStates = [
 export default function LandingPage() {
 	const [date, setDate] = useState<Date>();
 	const router = useRouter();
-	const { mutate: launchEmails, isLoading: isLaunchingEmails } =
+	const { mutate: launchEmails, isPending: isLaunchingEmails } =
 		trpc.launch.launchEmails.useMutation({
 			onSuccess: (res) => {
 				toast.success(`Processed ${res.emails.length} emails!`, {
