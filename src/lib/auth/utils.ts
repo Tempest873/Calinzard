@@ -12,10 +12,9 @@ import { getCurrentSession } from "../auth";
 export type AuthSession = {
 	session: {
 		user: {
-			id: string;
-			name?: string;
-			email?: string;
-			username?: string;
+			id: number;
+			email: string;
+			name: string | null;
 			googleAccessToken: string;
 		};
 	} | null;
@@ -30,7 +29,7 @@ export const getUserAuth = async (): Promise<AuthSession> => {
 				id: user.id,
 				email: user.email,
 				name: user.name,
-				googleAccessToken: session.google_access_token,
+				googleAccessToken: session.googleAccessToken,
 			},
 		},
 	};
