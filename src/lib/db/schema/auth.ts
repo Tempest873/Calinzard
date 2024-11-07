@@ -2,7 +2,7 @@ import { integer, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import type { InferSelectModel } from "drizzle-orm";
 
-export const usersTable = pgTable("user", {
+export const usersTable = pgTable("users", {
 	id: serial().primaryKey(),
 	email: text().notNull().unique(),
 	hashedPassword: text(),
