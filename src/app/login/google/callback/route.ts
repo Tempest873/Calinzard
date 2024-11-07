@@ -31,6 +31,7 @@ export async function GET(request: Request): Promise<Response> {
 			status: 400,
 		});
 	}
+
 	if (state !== storedState) {
 		return new Response(null, {
 			status: 400,
@@ -51,7 +52,6 @@ export async function GET(request: Request): Promise<Response> {
 			sub: z.string(),
 			name: z.string(),
 			picture: z.string(),
-			email: z.string(),
 		})
 		.safeParse(claimsUnparsed);
 
@@ -65,7 +65,7 @@ export async function GET(request: Request): Promise<Response> {
 
 	const existingUser = await getUserFromGoogleId(googleUserId);
 
-	if (existingUser !== null) {
+	if (existingUser) {
 		const sessionToken = generateSessionToken();
 		const session = await createSession(sessionToken, existingUser.id);
 		await setSessionTokenCookie(sessionToken, session.expiresAt);
@@ -96,9 +96,13 @@ function getUserFromGoogleId(googleUserId: string) {
 	});
 }
 
-function createUser(googleUserId: string, username: string) {
-	return db.insert(usersTable).values({
-		googleId: googleUserId,
-		name: username,
-	});
+async function createUser(googleUserId: string, username: string) {
+	const [user] = await db
+		.insert(usersTable)
+		.values({
+			googleId: googleUserId,
+			name: username,
+		})
+		.returning();
+	return user;
 }
