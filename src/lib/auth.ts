@@ -30,7 +30,7 @@ export async function createSession({
 	userId: number;
 	googleAccessToken: string;
 	googleAccessTokenExpiresAt: Date;
-	googleRefreshToken: string;
+	googleRefreshToken: string | null;
 }): Promise<Session> {
 	const sessionId = encodeHexLowerCase(sha256(new TextEncoder().encode(token)));
 	const session: Session = {

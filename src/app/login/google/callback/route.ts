@@ -72,7 +72,9 @@ export async function GET(request: Request): Promise<Response> {
 			userId: existingUser.id,
 			googleAccessToken: tokens.accessToken(),
 			googleAccessTokenExpiresAt: tokens.accessTokenExpiresAt(),
-			googleRefreshToken: tokens.refreshToken(),
+			googleRefreshToken: tokens.hasRefreshToken()
+				? tokens.refreshToken()
+				: null,
 		});
 		await setSessionTokenCookie(sessionToken, session.expiresAt);
 		return new Response(null, {
