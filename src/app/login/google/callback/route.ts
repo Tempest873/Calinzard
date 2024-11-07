@@ -52,6 +52,7 @@ export async function GET(request: Request): Promise<Response> {
 			sub: z.string(),
 			name: z.string(),
 			picture: z.string(),
+			email: z.string(),
 		})
 		.safeParse(claimsUnparsed);
 
@@ -60,8 +61,7 @@ export async function GET(request: Request): Promise<Response> {
 	}
 
 	const claims = claimsResult.data;
-	const googleUserId = claims.sub;
-	const username = claims.name;
+	const { sub: googleUserId, name: username, email } = claims;
 
 	const existingUser = await getUserFromGoogleId(googleUserId);
 
@@ -85,7 +85,7 @@ export async function GET(request: Request): Promise<Response> {
 		});
 	}
 
-	const user = await createUser(googleUserId, username);
+	const user = await createUser({ googleUserId, username, email });
 
 	const sessionToken = generateSessionToken();
 	const session = await createSession({
@@ -110,12 +110,17 @@ function getUserFromGoogleId(googleUserId: string) {
 	});
 }
 
-async function createUser(googleUserId: string, username: string) {
+async function createUser({
+	googleUserId,
+	username,
+	email,
+}: { googleUserId: string; username: string; email: string }) {
 	const [user] = await db
 		.insert(usersTable)
 		.values({
 			googleId: googleUserId,
 			name: username,
+			email,
 		})
 		.returning();
 	return user;

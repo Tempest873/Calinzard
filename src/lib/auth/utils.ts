@@ -7,6 +7,7 @@ import {
 	type UsernameAndPassword,
 	authenticationSchema,
 } from "../db/schema/auth";
+import { getCurrentSession } from "../auth";
 
 export type AuthSession = {
 	session: {
@@ -19,9 +20,10 @@ export type AuthSession = {
 		};
 	} | null;
 };
+
 export const getUserAuth = async (): Promise<AuthSession> => {
-	const { session, user } = await validateRequest();
-	if (!session) return { session: null };
+	const { session, user } = await getCurrentSession();
+	if (!session || !user) return { session: null };
 	return {
 		session: {
 			user: {
