@@ -25,7 +25,6 @@ export const sessionsTable = pgTable("sessions", {
 		withTimezone: true,
 		mode: "date",
 	}).notNull(),
-	googleIdToken: text().notNull(),
 });
 
 export const authenticationSchema = z.object({

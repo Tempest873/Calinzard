@@ -67,7 +67,13 @@ export async function GET(request: Request): Promise<Response> {
 
 	if (existingUser) {
 		const sessionToken = generateSessionToken();
-		const session = await createSession(sessionToken, existingUser.id);
+		const session = await createSession({
+			token: sessionToken,
+			userId: existingUser.id,
+			googleAccessToken: tokens.accessToken(),
+			googleAccessTokenExpiresAt: tokens.accessTokenExpiresAt(),
+			googleRefreshToken: tokens.refreshToken(),
+		});
 		await setSessionTokenCookie(sessionToken, session.expiresAt);
 		return new Response(null, {
 			status: 302,
@@ -80,7 +86,13 @@ export async function GET(request: Request): Promise<Response> {
 	const user = await createUser(googleUserId, username);
 
 	const sessionToken = generateSessionToken();
-	const session = await createSession(sessionToken, user.id);
+	const session = await createSession({
+		token: sessionToken,
+		userId: user.id,
+		googleAccessToken: tokens.accessToken(),
+		googleAccessTokenExpiresAt: tokens.accessTokenExpiresAt(),
+		googleRefreshToken: tokens.refreshToken(),
+	});
 	await setSessionTokenCookie(sessionToken, session.expiresAt);
 	return new Response(null, {
 		status: 302,
