@@ -1,7 +1,7 @@
 import { pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { z } from "zod";
 
-export const users = pgTable("user", {
+export const usersTable = pgTable("user", {
 	id: text("id").primaryKey(),
 	email: text("email").notNull().unique(),
 	hashedPassword: text("hashed_password"),
@@ -9,11 +9,11 @@ export const users = pgTable("user", {
 	google_id: text("google_id").unique().notNull(),
 });
 
-export const sessions = pgTable("session", {
+export const sessionsTable = pgTable("session", {
 	id: text("id").primaryKey(),
 	userId: text("user_id")
 		.notNull()
-		.references(() => users.id),
+		.references(() => usersTable.id),
 	expiresAt: timestamp("expires_at", {
 		withTimezone: true,
 		mode: "date",
