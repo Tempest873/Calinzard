@@ -3,8 +3,7 @@ import Navbar from "@/components/Navbar";
 import Sidebar from "@/components/Sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { checkAuth } from "@/lib/auth/utils";
-import TrpcProvider from "@/lib/trpc/Provider";
-import { cookies } from "next/headers";
+import { TRPCProvider } from "@/lib/trpc/client";
 import Link from "next/link";
 
 export default async function AppLayout({
@@ -13,10 +12,9 @@ export default async function AppLayout({
 	children: React.ReactNode;
 }) {
 	await checkAuth();
-	const cookiesString = (await cookies()).toString();
 	return (
 		<main>
-			<TrpcProvider cookies={cookiesString}>
+			<TRPCProvider>
 				<div className="flex h-screen flex-col">
 					<header className="sticky top-0 z-50 flex min-h-14 w-full items-center border-border/40 bg-background/95 px-4 shadow backdrop-blur supports-[backdrop-filter]:bg-background/60 lg:px-6">
 						<Logo />
@@ -37,7 +35,7 @@ export default async function AppLayout({
 						</main>
 					</div>
 				</div>
-			</TrpcProvider>
+			</TRPCProvider>
 
 			<Toaster richColors />
 		</main>

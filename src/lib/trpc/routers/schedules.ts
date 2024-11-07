@@ -9,28 +9,28 @@ import {
 	scheduleIdSchema,
 	updateScheduleParams,
 } from "@/lib/db/schema/schedules";
-import { publicProcedure, router } from "@/lib/server/trpc";
+import { baseProcedure, createTRPCRouter } from "../init";
 
-export const schedulesRouter = router({
-	getSchedules: publicProcedure.query(async () => {
+export const schedulesRouter = createTRPCRouter({
+	getSchedules: baseProcedure.query(async () => {
 		return getSchedules();
 	}),
-	getScheduleById: publicProcedure
+	getScheduleById: baseProcedure
 		.input(scheduleIdSchema)
 		.query(async ({ input }) => {
 			return getScheduleById(input.id);
 		}),
-	createSchedule: publicProcedure
+	createSchedule: baseProcedure
 		.input(insertScheduleParams)
 		.mutation(async ({ input }) => {
 			return createSchedule(input);
 		}),
-	updateSchedule: publicProcedure
+	updateSchedule: baseProcedure
 		.input(updateScheduleParams)
 		.mutation(async ({ input }) => {
 			return updateSchedule(input.id, input);
 		}),
-	deleteSchedule: publicProcedure
+	deleteSchedule: baseProcedure
 		.input(scheduleIdSchema)
 		.mutation(async ({ input }) => {
 			return deleteSchedule(input.id);

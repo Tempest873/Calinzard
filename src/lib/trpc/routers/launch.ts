@@ -1,10 +1,10 @@
 import { processGmailsAfterDate } from "@/lib/api/gmails";
 import { getUserAuth } from "@/lib/auth/utils";
-import { publicProcedure, router } from "@/lib/server/trpc";
+import { baseProcedure, createTRPCRouter } from "../init";
 import { z } from "zod";
 
-export const launchRouter = router({
-	launchEmails: publicProcedure
+export const launchRouter = createTRPCRouter({
+	launchEmails: baseProcedure
 		.input(z.object({ startDate: z.date() }))
 		.mutation(async ({ input }) => {
 			const { session } = await getUserAuth();
