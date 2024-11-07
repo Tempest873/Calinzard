@@ -8,6 +8,9 @@ export async function GET(): Promise<Response> {
 	const url = google.createAuthorizationURL(state, codeVerifier, [
 		"openid",
 		"profile",
+		"email",
+		"https://www.googleapis.com/auth/gmail.readonly",
+		"https://www.googleapis.com/auth/calendar.events",
 	]);
 
 	const cookieStore = await cookies();
