@@ -11,6 +11,7 @@ import type { OAuth2Tokens } from "arctic";
 import { db } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { usersTable } from "@/lib/db/schema";
+import { z } from "zod";
 
 export async function GET(request: Request): Promise<Response> {
 	const url = new URL(request.url);
@@ -43,11 +44,25 @@ export async function GET(request: Request): Promise<Response> {
 		// Invalid code or client credentials
 		return new Response(null, { status: 400 });
 	}
-	const claims = decodeIdToken(tokens.idToken());
-	const googleUserId: number = claims.sub;
-	const username: string = claims.name;
+	const claimsUnparsed = decodeIdToken(tokens.idToken());
 
-	// TODO: Replace this with your own DB query.
+	const claimsResult = z
+		.object({
+			sub: z.string(),
+			name: z.string(),
+			picture: z.string(),
+			email: z.string(),
+		})
+		.safeParse(claimsUnparsed);
+
+	if (!claimsResult.success) {
+		return new Response(null, { status: 400 });
+	}
+
+	const claims = claimsResult.data;
+	const googleUserId = claims.sub;
+	const username = claims.name;
+
 	const existingUser = await getUserFromGoogleId(googleUserId);
 
 	if (existingUser !== null) {
@@ -62,7 +77,6 @@ export async function GET(request: Request): Promise<Response> {
 		});
 	}
 
-	// TODO: Replace this with your own DB query.
 	const user = await createUser(googleUserId, username);
 
 	const sessionToken = generateSessionToken();
@@ -76,8 +90,15 @@ export async function GET(request: Request): Promise<Response> {
 	});
 }
 
-function getUserFromGoogleId(googleUserId: number) {
+function getUserFromGoogleId(googleUserId: string) {
 	return db.query.usersTable.findFirst({
 		where: eq(usersTable.googleId, googleUserId),
+	});
+}
+
+function createUser(googleUserId: string, username: string) {
+	return db.insert(usersTable).values({
+		googleId: googleUserId,
+		name: username,
 	});
 }
