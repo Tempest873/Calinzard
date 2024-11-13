@@ -4,7 +4,6 @@ import {
 	deleteSavedEvent,
 	updateSavedEvent,
 } from "@/lib/api/savedEvents/mutations";
-import { getUserAuth } from "@/lib/auth/utils";
 import { db } from "@/lib/db/index";
 import {
 	insertSavedEventParams,
@@ -15,7 +14,7 @@ import {
 import { suggestedEvents } from "@/lib/db/schema/suggestedEvents";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { baseProcedure, createTRPCRouter, protectedProcedure } from "../init";
+import { createTRPCRouter, protectedProcedure } from "../init";
 
 export const savedEventsRouter = createTRPCRouter({
 	getSavedEvents: protectedProcedure.query(async ({ ctx: { user } }) => {
