@@ -4,30 +4,67 @@ import {
 	deleteSavedEvent,
 	updateSavedEvent,
 } from "@/lib/api/savedEvents/mutations";
-import {
-	getPendingSavedEvents,
-	getSavedEventById,
-	getSavedEvents,
-} from "@/lib/api/savedEvents/queries";
+import { getSavedEvents } from "@/lib/api/savedEvents/queries";
+import { getUserAuth } from "@/lib/auth/utils";
+import { db } from "@/lib/db/index";
 import {
 	insertSavedEventParams,
 	savedEventIdSchema,
+	savedEvents,
 	updateSavedEventParams,
 } from "@/lib/db/schema/savedEvents";
-import { baseProcedure, createTRPCRouter } from "../init";
+import { suggestedEvents } from "@/lib/db/schema/suggestedEvents";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
+import { baseProcedure, createTRPCRouter } from "../init";
 
 export const savedEventsRouter = createTRPCRouter({
 	getSavedEvents: baseProcedure.query(async () => {
 		return getSavedEvents();
 	}),
 	getPendingSavedEvents: baseProcedure.query(async () => {
-		return getPendingSavedEvents();
+		const { session } = await getUserAuth();
+		const rows = await db
+			.select({ savedEvent: savedEvents, suggestedEvent: suggestedEvents })
+			.from(savedEvents)
+			.leftJoin(
+				suggestedEvents,
+				eq(savedEvents.suggestedEventId, suggestedEvents.id),
+			)
+			.where(
+				and(
+					eq(savedEvents.status, "pending"),
+					eq(savedEvents.userId, session?.user.id!),
+				),
+			);
+
+		const s = rows.map((r) => ({
+			...r.savedEvent,
+			suggestedEvent: r.suggestedEvent,
+		}));
+		return { pendingSavedEvents: s };
 	}),
 	getSavedEventById: baseProcedure
 		.input(savedEventIdSchema)
-		.query(async ({ input }) => {
-			return getSavedEventById(input.id);
+		.query(async ({ input: { id } }) => {
+			const { session } = await getUserAuth();
+			const { id: savedEventId } = savedEventIdSchema.parse({ id });
+			const [row] = await db
+				.select({ savedEvent: savedEvents, suggestedEvent: suggestedEvents })
+				.from(savedEvents)
+				.where(
+					and(
+						eq(savedEvents.id, savedEventId),
+						eq(savedEvents.userId, session?.user.id!),
+					),
+				)
+				.leftJoin(
+					suggestedEvents,
+					eq(savedEvents.suggestedEventId, suggestedEvents.id),
+				);
+			if (row === undefined) return {};
+			const s = { ...row.savedEvent, suggestedEvent: row.suggestedEvent };
+			return { savedEvent: s };
 		}),
 	createSavedEvent: baseProcedure
 		.input(insertSavedEventParams)
