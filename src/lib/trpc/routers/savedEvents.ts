@@ -33,8 +33,7 @@ export const savedEventsRouter = createTRPCRouter({
 		}));
 		return { savedEvents: s };
 	}),
-	getPendingSavedEvents: baseProcedure.query(async () => {
-		const { session } = await getUserAuth();
+	getPendingSavedEvents: protectedProcedure.query(async ({ ctx: { user } }) => {
 		const rows = await db
 			.select({ savedEvent: savedEvents, suggestedEvent: suggestedEvents })
 			.from(savedEvents)
@@ -43,10 +42,7 @@ export const savedEventsRouter = createTRPCRouter({
 				eq(savedEvents.suggestedEventId, suggestedEvents.id),
 			)
 			.where(
-				and(
-					eq(savedEvents.status, "pending"),
-					eq(savedEvents.userId, session?.user.id!),
-				),
+				and(eq(savedEvents.status, "pending"), eq(savedEvents.userId, user.id)),
 			);
 
 		const s = rows.map((r) => ({
@@ -55,10 +51,9 @@ export const savedEventsRouter = createTRPCRouter({
 		}));
 		return { pendingSavedEvents: s };
 	}),
-	getSavedEventById: baseProcedure
+	getSavedEventById: protectedProcedure
 		.input(savedEventIdSchema)
-		.query(async ({ input: { id } }) => {
-			const { session } = await getUserAuth();
+		.query(async ({ input: { id }, ctx: { user } }) => {
 			const { id: savedEventId } = savedEventIdSchema.parse({ id });
 			const [row] = await db
 				.select({ savedEvent: savedEvents, suggestedEvent: suggestedEvents })
@@ -66,7 +61,7 @@ export const savedEventsRouter = createTRPCRouter({
 				.where(
 					and(
 						eq(savedEvents.id, savedEventId),
-						eq(savedEvents.userId, session?.user.id!),
+						eq(savedEvents.userId, user.id),
 					),
 				)
 				.leftJoin(
@@ -77,27 +72,27 @@ export const savedEventsRouter = createTRPCRouter({
 			const s = { ...row.savedEvent, suggestedEvent: row.suggestedEvent };
 			return { savedEvent: s };
 		}),
-	createSavedEvent: baseProcedure
+	createSavedEvent: protectedProcedure
 		.input(insertSavedEventParams)
 		.mutation(async ({ input }) => {
 			return createSavedEvent(input);
 		}),
-	updateSavedEvent: baseProcedure
+	updateSavedEvent: protectedProcedure
 		.input(updateSavedEventParams)
 		.mutation(async ({ input }) => {
 			return updateSavedEvent(input.id, input);
 		}),
-	deleteSavedEvent: baseProcedure
+	deleteSavedEvent: protectedProcedure
 		.input(savedEventIdSchema)
 		.mutation(async ({ input }) => {
 			return deleteSavedEvent(input.id);
 		}),
-	exportSavedEvent: baseProcedure
+	exportSavedEvent: protectedProcedure
 		.input(savedEventIdSchema)
 		.mutation(async ({ input }) => {
 			return bulkExportSavedEvents([input.id]);
 		}),
-	bulkExportSavedEvents: baseProcedure
+	bulkExportSavedEvents: protectedProcedure
 		.input(z.object({ ids: z.array(savedEventIdSchema.shape.id) }))
 		.mutation(async ({ input: { ids } }) => {
 			return bulkExportSavedEvents(ids);
