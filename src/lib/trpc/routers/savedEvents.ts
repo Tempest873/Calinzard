@@ -18,8 +18,7 @@ import { z } from "zod";
 import { baseProcedure, createTRPCRouter, protectedProcedure } from "../init";
 
 export const savedEventsRouter = createTRPCRouter({
-	getSavedEvents: protectedProcedure.query(async ({ ctx }) => {
-		const { user } = ctx;
+	getSavedEvents: protectedProcedure.query(async ({ ctx: { user } }) => {
 		const rows = await db
 			.select({ savedEvent: savedEvents, suggestedEvent: suggestedEvents })
 			.from(savedEvents)
