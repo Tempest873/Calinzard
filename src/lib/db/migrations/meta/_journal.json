@@ -43,6 +43,13 @@
       "when": 1730961071091,
       "tag": "0005_amused_shockwave",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1731533829866,
+      "tag": "0006_jittery_infant_terrible",
+      "breakpoints": true
     }
   ]
 }
