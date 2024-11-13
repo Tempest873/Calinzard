@@ -104,7 +104,7 @@ export const columns: ColumnDef<SavedEvent>[] = [
 
 			const utils = trpc.useUtils();
 
-			const { mutate: exportSavedEvent, isLoading: isExporting } =
+			const { mutate: exportSavedEvent, isPending: isExporting } =
 				trpc.savedEvents.exportSavedEvent.useMutation({
 					onSuccess: async (data) => {
 						await utils.savedEvents.getPendingSavedEvents.invalidate();
@@ -151,7 +151,7 @@ export function DataTableDemo({ savedEvents }: { savedEvents: SavedEvent[] }) {
 
 	const utils = trpc.useUtils();
 
-	const { mutate: bulkExportSavedEvents, isLoading: isExportingBulk } =
+	const { mutate: bulkExportSavedEvents, isPending: isExportingBulk } =
 		trpc.savedEvents.bulkExportSavedEvents.useMutation({
 			onSuccess: async () => {
 				toast.success("Exported selected events!");

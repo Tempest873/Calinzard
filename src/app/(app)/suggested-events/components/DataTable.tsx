@@ -114,7 +114,7 @@ export const columns: ColumnDef<SuggestedEvent>[] = [
 
 			const utils = trpc.useUtils();
 
-			const { mutate: acceptSuggestedEvent, isLoading: isAccepting } =
+			const { mutate: acceptSuggestedEvent, isPending: isAccepting } =
 				trpc.suggestedEvents.acceptSuggestedEvent.useMutation({
 					onSuccess: async (data) => {
 						await utils.suggestedEvents.getPendingSuggestedEvents.invalidate();
@@ -122,7 +122,7 @@ export const columns: ColumnDef<SuggestedEvent>[] = [
 					},
 				});
 
-			const { mutate: rejectSuggestedEvent, isLoading: isRejecting } =
+			const { mutate: rejectSuggestedEvent, isPending: isRejecting } =
 				trpc.suggestedEvents.rejectSuggestedEvent.useMutation({
 					onSuccess: async (data) => {
 						await utils.suggestedEvents.getPendingSuggestedEvents.invalidate();
@@ -211,7 +211,7 @@ export function DataTableDemo() {
 
 	const utils = trpc.useUtils();
 
-	const { mutate: bulkAcceptSuggestedEvents, isLoading: isAcceptingBulk } =
+	const { mutate: bulkAcceptSuggestedEvents, isPending: isAcceptingBulk } =
 		trpc.suggestedEvents.bulkAcceptSuggestedEvents.useMutation({
 			onSuccess: async () => {
 				await utils.suggestedEvents.getPendingSuggestedEvents.invalidate();
@@ -219,7 +219,7 @@ export function DataTableDemo() {
 			},
 		});
 
-	const { mutate: bulkRejectSuggestedEvents, isLoading: isRejectingBulk } =
+	const { mutate: bulkRejectSuggestedEvents, isPending: isRejectingBulk } =
 		trpc.suggestedEvents.bulkRejectSuggestedEvents.useMutation({
 			onSuccess: async () => {
 				await utils.suggestedEvents.getPendingSuggestedEvents.invalidate();

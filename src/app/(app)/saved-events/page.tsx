@@ -1,10 +1,10 @@
 import { checkAuth } from "@/lib/auth/utils";
-import { api } from "@/lib/trpc/api";
+import { trpc } from "@/lib/trpc/server";
 import { DataTableDemo } from "./components/DataTable";
 
 export default async function SavedEvents() {
 	await checkAuth();
-	const { savedEvents } = await api.savedEvents.getSavedEvents.query();
+	const { savedEvents } = await trpc.savedEvents.getSavedEvents();
 
 	return (
 		<div className="flex min-h-screen flex-col">
