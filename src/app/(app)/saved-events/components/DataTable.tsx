@@ -142,7 +142,10 @@ export const columns: ColumnDef<SavedEvent>[] = [
 	},
 ];
 
-export function DataTableDemo({ savedEvents }: { savedEvents: SavedEvent[] }) {
+export function DataTableDemo() {
+	const { data: savedEvents, isPending: isPendingSavedEvents } =
+		trpc.savedEvents.getSavedEvents.useQuery();
+
 	const { data, isLoading } = trpc.savedEvents.getPendingSavedEvents.useQuery();
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);

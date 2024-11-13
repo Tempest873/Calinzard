@@ -4,7 +4,7 @@ import { DataTableDemo } from "./components/DataTable";
 
 export default async function SavedEvents() {
 	await checkAuth();
-	const { savedEvents } = await trpc.savedEvents.getSavedEvents();
+	void trpc.savedEvents.getSavedEvents.prefetch();
 
 	return (
 		<div className="flex min-h-screen flex-col">
@@ -14,7 +14,7 @@ export default async function SavedEvents() {
 						<h1 className="mb-6 font-bold text-3xl tracking-tighter sm:text-4xl">
 							Saved Events
 						</h1>
-						<DataTableDemo savedEvents={savedEvents} />
+						<DataTableDemo />
 					</div>
 				</section>
 			</main>
