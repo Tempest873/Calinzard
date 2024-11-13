@@ -96,19 +96,19 @@ const SavedEventForm = ({
 		toast.error(`Error ${action}ing saved event: ${data?.error}`);
 	};
 
-	const { mutate: createSavedEvent, isLoading: isCreating } =
+	const { mutate: createSavedEvent, isPending: isCreating } =
 		trpc.savedEvents.createSavedEvent.useMutation({
 			onSuccess: (res) => onSuccess("create"),
 			onError: (err) => onError("create", { error: err.message }),
 		});
 
-	const { mutate: updateSavedEvent, isLoading: isUpdating } =
+	const { mutate: updateSavedEvent, isPending: isUpdating } =
 		trpc.savedEvents.updateSavedEvent.useMutation({
 			onSuccess: (res) => onSuccess("update"),
 			onError: (err) => onError("update", { error: err.message }),
 		});
 
-	const { mutate: deleteSavedEvent, isLoading: isDeleting } =
+	const { mutate: deleteSavedEvent, isPending: isDeleting } =
 		trpc.savedEvents.deleteSavedEvent.useMutation({
 			onSuccess: (res) => onSuccess("delete"),
 			onError: (err) => onError("delete", { error: err.message }),
