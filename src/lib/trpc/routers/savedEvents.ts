@@ -4,7 +4,6 @@ import {
 	deleteSavedEvent,
 	updateSavedEvent,
 } from "@/lib/api/savedEvents/mutations";
-import { getSavedEvents } from "@/lib/api/savedEvents/queries";
 import { getUserAuth } from "@/lib/auth/utils";
 import { db } from "@/lib/db/index";
 import {
@@ -16,11 +15,24 @@ import {
 import { suggestedEvents } from "@/lib/db/schema/suggestedEvents";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { baseProcedure, createTRPCRouter } from "../init";
+import { baseProcedure, createTRPCRouter, protectedProcedure } from "../init";
 
 export const savedEventsRouter = createTRPCRouter({
-	getSavedEvents: baseProcedure.query(async () => {
-		return getSavedEvents();
+	getSavedEvents: protectedProcedure.query(async ({ ctx }) => {
+		const { user } = ctx;
+		const rows = await db
+			.select({ savedEvent: savedEvents, suggestedEvent: suggestedEvents })
+			.from(savedEvents)
+			.leftJoin(
+				suggestedEvents,
+				eq(savedEvents.suggestedEventId, suggestedEvents.id),
+			)
+			.where(eq(savedEvents.userId, user.id));
+		const s = rows.map((r) => ({
+			...r.savedEvent,
+			suggestedEvent: r.suggestedEvent,
+		}));
+		return { savedEvents: s };
 	}),
 	getPendingSavedEvents: baseProcedure.query(async () => {
 		const { session } = await getUserAuth();
