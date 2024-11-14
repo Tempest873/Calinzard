@@ -1,6 +1,5 @@
 import SignOutBtn from "@/components/auth/SignOutBtn";
 import { getUserAuth } from "@/lib/auth/utils";
-import { redirect } from "next/navigation";
 
 export default async function Home() {
 	const { session } = await getUserAuth();

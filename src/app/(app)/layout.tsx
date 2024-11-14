@@ -1,6 +1,7 @@
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Logo } from "@/components/Logo";
-import Navbar from "@/components/Navbar";
-import Sidebar from "@/components/Sidebar";
+// import Navbar from "@/components/Navbar";
+// import Sidebar from "@/components/Sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { getCurrentSession } from "@/lib/auth";
 import { TRPCProvider } from "@/lib/trpc/client";
@@ -18,7 +19,7 @@ export default async function AppLayout({
 		<main>
 			<TRPCProvider>
 				<div className="flex h-screen flex-col">
-					<header className="sticky top-0 z-50 flex min-h-14 w-full items-center border-border/40 bg-background/95 px-4 shadow backdrop-blur supports-[backdrop-filter]:bg-background/60 lg:px-6">
+					{/* <header className="sticky top-0 z-50 flex min-h-14 w-full items-center border-border/40 bg-background/95 px-4 shadow backdrop-blur supports-[backdrop-filter]:bg-background/60 lg:px-6">
 						<Logo />
 						<nav className="ml-auto flex gap-4 sm:gap-6">
 							<Link
@@ -28,18 +29,86 @@ export default async function AppLayout({
 								Sign In
 							</Link>
 						</nav>
-					</header>
-					<div className="flex flex-1">
-						<Sidebar />
-						<main className="flex-1 overflow-y-auto p-8 pt-2 md:p-8">
-							<Navbar />
+					</header> */}
+					<SidebarProvider>
+						<AppSidebar />
+						<main>
+							<SidebarTrigger />
 							{children}
 						</main>
-					</div>
+					</SidebarProvider>
 				</div>
 			</TRPCProvider>
 
 			<Toaster richColors />
 		</main>
+	);
+}
+
+import { Calendar, Home, Inbox, Search, Settings } from "lucide-react";
+
+import {
+	Sidebar,
+	SidebarContent,
+	SidebarGroup,
+	SidebarGroupContent,
+	SidebarGroupLabel,
+	SidebarMenu,
+	SidebarMenuButton,
+	SidebarMenuItem,
+} from "@/components/ui/sidebar";
+
+// Menu items.
+const items = [
+	{
+		title: "Home",
+		url: "#",
+		icon: Home,
+	},
+	{
+		title: "Inbox",
+		url: "#",
+		icon: Inbox,
+	},
+	{
+		title: "Calendar",
+		url: "#",
+		icon: Calendar,
+	},
+	{
+		title: "Search",
+		url: "#",
+		icon: Search,
+	},
+	{
+		title: "Settings",
+		url: "#",
+		icon: Settings,
+	},
+];
+
+export function AppSidebar() {
+	return (
+		<Sidebar>
+			<SidebarContent>
+				<SidebarGroup>
+					<SidebarGroupLabel>Application</SidebarGroupLabel>
+					<SidebarGroupContent>
+						<SidebarMenu>
+							{items.map((item) => (
+								<SidebarMenuItem key={item.title}>
+									<SidebarMenuButton asChild>
+										<a href={item.url}>
+											<item.icon />
+											<span>{item.title}</span>
+										</a>
+									</SidebarMenuButton>
+								</SidebarMenuItem>
+							))}
+						</SidebarMenu>
+					</SidebarGroupContent>
+				</SidebarGroup>
+			</SidebarContent>
+		</Sidebar>
 	);
 }
