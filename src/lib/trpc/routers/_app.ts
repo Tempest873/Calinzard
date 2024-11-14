@@ -6,6 +6,7 @@ import { savedEventsRouter } from "./savedEvents";
 import { schedulesRouter } from "./schedules";
 import { suggestedEventsRouter } from "./suggestedEvents";
 import { authRouter } from "./auth";
+import { userRouter } from "./user";
 
 export const appRouter = createTRPCRouter({
 	suggestedEvents: suggestedEventsRouter,
@@ -14,6 +15,7 @@ export const appRouter = createTRPCRouter({
 	emails: emailsRouter,
 	gmails: gmailsRouter,
 	auth: authRouter,
+	users: userRouter,
 });
 
 export type RouterOutputs = inferRouterOutputs<AppRouter>;
