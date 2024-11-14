@@ -1,5 +1,11 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
+import {
+	integer,
+	pgTable,
+	text,
+	timestamp,
+	varchar,
+} from "drizzle-orm/pg-core";
 import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -16,7 +22,7 @@ export const emails = pgTable("emails", {
 	sender: text("sender").notNull(),
 	receivedAt: timestamp("received_at").notNull(),
 	links: text("links").notNull(),
-	userId: varchar("user_id", { length: 256 }).notNull(),
+	userId: integer("user_id").notNull(),
 
 	createdAt: timestamp("created_at").notNull().default(sql`now()`),
 	updatedAt: timestamp("updated_at").notNull().default(sql`now()`),

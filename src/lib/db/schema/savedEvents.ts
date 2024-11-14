@@ -1,10 +1,16 @@
-import type { getSavedEvents } from "@/lib/api/savedEvents/queries";
 import { nanoid, timestamps } from "@/lib/utils";
 import { sql } from "drizzle-orm";
-import { pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core";
+import {
+	integer,
+	pgTable,
+	text,
+	timestamp,
+	varchar,
+} from "drizzle-orm/pg-core";
 import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
 import { suggestedEvents } from "./suggestedEvents";
+import type { RouterOutputs } from "@/lib/trpc/routers/_app";
 
 export const savedEvents = pgTable("saved_events", {
 	id: varchar("id", { length: 191 })
@@ -20,7 +26,7 @@ export const savedEvents = pgTable("saved_events", {
 	suggestedEventId: varchar("suggested_event_id", { length: 256 })
 		.references(() => suggestedEvents.id, { onDelete: "cascade" })
 		.notNull(),
-	userId: varchar("user_id", { length: 256 }).notNull(),
+	userId: integer("user_id").notNull(),
 
 	status: text("status", { enum: ["pending", "approved", "rejected"] })
 		.notNull()
@@ -66,6 +72,5 @@ export type UpdateSavedEventParams = z.infer<typeof updateSavedEventParams>;
 export type SavedEventId = z.infer<typeof savedEventIdSchema>["id"];
 
 // this type infers the return from getSavedEvents() - meaning it will include any joins
-export type CompleteSavedEvent = Awaited<
-	ReturnType<typeof getSavedEvents>
->["savedEvents"][number];
+export type CompleteSavedEvent =
+	RouterOutputs["savedEvents"]["getSavedEvents"]["savedEvents"][number];

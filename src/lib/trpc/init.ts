@@ -1,6 +1,7 @@
-import { initTRPC } from "@trpc/server";
+import { TRPCError, initTRPC } from "@trpc/server";
 import { cache } from "react";
 import superjson from "superjson";
+import { getCurrentSession } from "../auth";
 
 export const createTRPCContext = cache(async () => {
 	/**
@@ -23,5 +24,19 @@ const t = initTRPC.create({
 // Base router and procedure helpers
 export const createTRPCRouter = t.router;
 export const baseProcedure = t.procedure;
+
+const enforceUserIsAuthed = t.middleware(async ({ ctx, next }) => {
+	const { session, user } = await getCurrentSession();
+	if (!session || !user) {
+		throw new TRPCError({
+			code: "UNAUTHORIZED",
+			message: "User not authenticated",
+		});
+	}
+
+	return next({ ctx: { ...ctx, session, user } });
+});
+
+export const protectedProcedure = t.procedure.use(enforceUserIsAuthed);
 
 export const createCallerFactory = t.createCallerFactory;
