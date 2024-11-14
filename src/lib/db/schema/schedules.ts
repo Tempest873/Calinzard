@@ -7,8 +7,7 @@ import {
 	timestamp,
 	varchar,
 } from "drizzle-orm/pg-core";
-import { createInsertSchema, createSelectSchema } from "drizzle-zod";
-import type { z } from "zod";
+import { createSelectSchema } from "drizzle-zod";
 
 export const schedules = pgTable("schedules", {
 	id: varchar("id", { length: 191 })
@@ -23,12 +22,5 @@ export const schedules = pgTable("schedules", {
 
 // Schema for schedules - used to validate API requests
 const baseSchema = createSelectSchema(schedules).omit(timestamps);
-
-export const insertScheduleSchema =
-	createInsertSchema(schedules).omit(timestamps);
-export const insertScheduleParams = baseSchema.extend({}).omit({
-	id: true,
-	userId: true,
-});
 
 export const scheduleIdSchema = baseSchema.pick({ id: true });
