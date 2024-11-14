@@ -51,9 +51,8 @@ export const savedEventsRouter = createTRPCRouter({
 		return { pendingSavedEvents: s };
 	}),
 	getSavedEventById: protectedProcedure
-		.input(savedEventIdSchema)
-		.query(async ({ input: { id }, ctx: { user } }) => {
-			const { id: savedEventId } = savedEventIdSchema.parse({ id });
+		.input(z.object({ id: z.string() }))
+		.query(async ({ input: { id: savedEventId }, ctx: { user } }) => {
 			const [row] = await db
 				.select({ savedEvent: savedEvents, suggestedEvent: suggestedEvents })
 				.from(savedEvents)
@@ -70,25 +69,6 @@ export const savedEventsRouter = createTRPCRouter({
 			if (row === undefined) return {};
 			const s = { ...row.savedEvent, suggestedEvent: row.suggestedEvent };
 			return { savedEvent: s };
-		}),
-	createSavedEvent: protectedProcedure
-		.input(insertSavedEventParams)
-		.mutation(async ({ input: savedEvent, ctx: { user } }) => {
-			const newSavedEvent = insertSavedEventSchema.parse({
-				...savedEvent,
-				userId: user.id,
-			});
-			try {
-				const [s] = await db
-					.insert(savedEvents)
-					.values(newSavedEvent)
-					.returning();
-				return { savedEvent: s };
-			} catch (err) {
-				const message = (err as Error).message ?? "Error, please try again";
-				console.error(message);
-				throw { error: message };
-			}
 		}),
 	updateSavedEvent: protectedProcedure
 		.input(updateSavedEventParams)
