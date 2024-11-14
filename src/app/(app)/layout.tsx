@@ -1,10 +1,27 @@
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Logo } from "@/components/Logo";
-// import Navbar from "@/components/Navbar";
-// import Sidebar from "@/components/Sidebar";
+import {
+	Sidebar,
+	SidebarContent,
+	SidebarGroup,
+	SidebarGroupContent,
+	SidebarGroupLabel,
+	SidebarMenu,
+	SidebarMenuButton,
+	SidebarMenuItem,
+} from "@/components/ui/sidebar";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { getCurrentSession } from "@/lib/auth";
 import { TRPCProvider } from "@/lib/trpc/client";
+import {
+	BookmarkIcon,
+	CalendarIcon,
+	CogIcon,
+	HomeIcon,
+	MailIcon,
+	RocketIcon,
+	UserIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -45,45 +62,41 @@ export default async function AppLayout({
 	);
 }
 
-import { Calendar, Home, Inbox, Search, Settings } from "lucide-react";
-
-import {
-	Sidebar,
-	SidebarContent,
-	SidebarGroup,
-	SidebarGroupContent,
-	SidebarGroupLabel,
-	SidebarMenu,
-	SidebarMenuButton,
-	SidebarMenuItem,
-} from "@/components/ui/sidebar";
-
-// Menu items.
 const items = [
 	{
 		title: "Home",
-		url: "#",
-		icon: Home,
+		url: "/dashboard",
+		icon: HomeIcon,
 	},
 	{
-		title: "Inbox",
-		url: "#",
-		icon: Inbox,
-	},
-	{
-		title: "Calendar",
-		url: "#",
-		icon: Calendar,
-	},
-	{
-		title: "Search",
-		url: "#",
-		icon: Search,
+		title: "Account",
+		url: "/account",
+		icon: UserIcon,
 	},
 	{
 		title: "Settings",
-		url: "#",
-		icon: Settings,
+		url: "/settings",
+		icon: CogIcon,
+	},
+	{
+		title: "Launch",
+		url: "/launch",
+		icon: RocketIcon,
+	},
+	{
+		title: "Emails",
+		url: "/emails",
+		icon: MailIcon,
+	},
+	{
+		title: "Suggested Events",
+		url: "/suggested-events",
+		icon: CalendarIcon,
+	},
+	{
+		title: "Saved Events",
+		url: "/saved-events",
+		icon: BookmarkIcon,
 	},
 ];
 
