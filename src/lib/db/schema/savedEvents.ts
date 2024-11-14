@@ -66,10 +66,6 @@ export const savedEventIdSchema = baseSchema.pick({ id: true });
 
 // Types for savedEvents - used to type API request params and within Components
 export type SavedEvent = typeof savedEvents.$inferSelect;
-export type NewSavedEvent = z.infer<typeof insertSavedEventSchema>;
-export type NewSavedEventParams = z.infer<typeof insertSavedEventParams>;
-export type UpdateSavedEventParams = z.infer<typeof updateSavedEventParams>;
-export type SavedEventId = z.infer<typeof savedEventIdSchema>["id"];
 
 // this type infers the return from getSavedEvents() - meaning it will include any joins
 export type CompleteSavedEvent =
