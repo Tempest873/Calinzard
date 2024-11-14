@@ -3,11 +3,12 @@ import Link from "next/link";
 import SidebarItems from "./SidebarItems";
 import { Avatar, AvatarFallback } from "./ui/avatar";
 
+import { getCurrentSession } from "@/lib/auth";
 import { type AuthSession, getUserAuth } from "@/lib/auth/utils";
 
 const Sidebar = async () => {
-	const session = await getUserAuth();
-	if (session.session === null) return null;
+	const { session } = await getCurrentSession();
+	if (!session) return null;
 
 	return (
 		<aside className="sticky hidden min-w-52 border-border border-r bg-muted p-4 pt-8 shadow-inner md:block">
