@@ -1,15 +1,17 @@
-import { getUserAuth } from "@/lib/auth/utils";
-import UserSettings from "./UserSettings";
+import { getCurrentSession } from "@/lib/auth";
+import { HydrateClient, trpc } from "@/lib/trpc/server";
+import { redirect } from "next/navigation";
 
 export default async function Account() {
-	const { session } = await getUserAuth();
+	const { user } = await getCurrentSession();
+	if (!user) redirect("/sign-in");
+	void trpc.users.getUserById.prefetch({ id: user.id });
 
 	return (
-		<main>
-			<h1 className="my-4 font-semibold text-2xl">Account</h1>
-			<div className="space-y-4">
-				<UserSettings session={session} />
-			</div>
-		</main>
+		<HydrateClient>
+			<main>
+				<h1 className="my-4 font-semibold text-2xl">Account</h1>
+			</main>
+		</HydrateClient>
 	);
 }
