@@ -1,5 +1,5 @@
 import type { RouterOutputs } from "@/lib/trpc/routers/_app";
-import { nanoid, timestamps } from "@/lib/utils";
+import { nanoid } from "@/lib/utils";
 import { sql } from "drizzle-orm";
 import {
 	integer,
@@ -8,8 +8,6 @@ import {
 	timestamp,
 	varchar,
 } from "drizzle-orm/pg-core";
-import { createInsertSchema, createSelectSchema } from "drizzle-zod";
-import { z } from "zod";
 
 export const emails = pgTable("emails", {
 	id: varchar("id", { length: 191 })
@@ -26,32 +24,7 @@ export const emails = pgTable("emails", {
 	updatedAt: timestamp("updated_at").notNull().default(sql`now()`),
 });
 
-// Schema for emails - used to validate API requests
-const baseSchema = createSelectSchema(emails).omit(timestamps);
-
-export const insertEmailSchema = createInsertSchema(emails).omit(timestamps);
-export const insertEmailParams = baseSchema
-	.extend({
-		receivedAt: z.coerce.string().min(1),
-	})
-	.omit({
-		id: true,
-		userId: true,
-	});
-
-export const updateEmailSchema = baseSchema;
-export const updateEmailParams = baseSchema
-	.extend({
-		receivedAt: z.coerce.string().min(1),
-	})
-	.omit({
-		userId: true,
-	});
-export const emailIdSchema = baseSchema.pick({ id: true });
-
-// Types for emails - used to type API request params and within Components
-export type NewEmail = z.infer<typeof insertEmailSchema>;
-export type NewEmailParams = z.infer<typeof insertEmailParams>;
+export type NewEmail = typeof emails.$inferInsert;
 
 // this type infers the return from getEmails() - meaning it will include any joins
 export type CompleteEmail = RouterOutputs["emails"]["getEmails"][number];
