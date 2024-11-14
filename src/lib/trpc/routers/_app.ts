@@ -1,7 +1,7 @@
 import type { inferRouterOutputs } from "@trpc/server";
 import { createTRPCRouter } from "../init";
 import { emailsRouter } from "./emails";
-import { launchRouter } from "./launch";
+import { gmailsRouter } from "./gmail";
 import { savedEventsRouter } from "./savedEvents";
 import { schedulesRouter } from "./schedules";
 import { suggestedEventsRouter } from "./suggestedEvents";
@@ -11,7 +11,7 @@ export const appRouter = createTRPCRouter({
 	savedEvents: savedEventsRouter,
 	schedules: schedulesRouter,
 	emails: emailsRouter,
-	launch: launchRouter,
+	gmails: gmailsRouter,
 });
 
 export type RouterOutputs = inferRouterOutputs<AppRouter>;
