@@ -1,21 +1,17 @@
 "use client";
 import type { CompleteEmail } from "@/lib/db/schema/emails";
 import { trpc } from "@/lib/trpc/client";
-import EmailModal from "./EmailModal";
 
-export default function EmailList({ emails }: { emails: CompleteEmail[] }) {
-	const { data: e } = trpc.emails.getEmails.useQuery(undefined, {
-		initialData: { emails },
-		refetchOnMount: false,
-	});
+export default function EmailList() {
+	const { data: emails, isPending } = trpc.emails.getEmails.useQuery(undefined);
 
-	if (e.emails.length === 0) {
+	if (emails?.length === 0) {
 		return <EmptyState />;
 	}
 
 	return (
 		<ul>
-			{e.emails.map((email) => (
+			{emails?.map((email) => (
 				<Email email={email} key={email.id} />
 			))}
 		</ul>
@@ -28,7 +24,6 @@ const Email = ({ email }: { email: CompleteEmail }) => {
 			<div className="w-full">
 				<div>{email.subject}</div>
 			</div>
-			<EmailModal email={email} />
 		</li>
 	);
 };
@@ -42,9 +37,6 @@ const EmptyState = () => {
 			<p className="mt-1 text-muted-foreground text-sm">
 				Get started by creating a new email.
 			</p>
-			<div className="mt-6">
-				<EmailModal emptyState={true} />
-			</div>
 		</div>
 	);
 };
