@@ -1,16 +1,7 @@
-import { getUserAuth } from "@/lib/auth/utils";
 import { db } from "@/lib/db/index";
-import {
-	type SavedEvent,
-	type SavedEventId,
-	insertSavedEventParams,
-	insertSavedEventSchema,
-	savedEventIdSchema,
-	savedEvents,
-	updateSavedEventParams,
-	updateSavedEventSchema,
-} from "@/lib/db/schema/savedEvents";
+import { type SavedEvent, savedEvents } from "@/lib/db/schema/savedEvents";
 import { suggestedEvents } from "@/lib/db/schema/suggestedEvents";
+import { TRPCError } from "@trpc/server";
 import { and, eq, inArray } from "drizzle-orm";
 import { google } from "googleapis";
 import { z } from "zod";
@@ -71,42 +62,43 @@ export const savedEventsRouter = createTRPCRouter({
 			return { savedEvent: s };
 		}),
 	exportSavedEvent: protectedProcedure
-		.input(savedEventIdSchema)
-		.mutation(async ({ input }) => {
-			return bulkExportSavedEvents([input.id]);
+		.input(z.object({ id: z.string() }))
+		.mutation(async ({ input: { id }, ctx: { session } }) => {
+			const matchingSavedEvent = await db.query.savedEvents.findFirst({
+				where: eq(savedEvents.id, id),
+			});
+			if (!matchingSavedEvent)
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: "Saved event not found",
+				});
+			await db
+				.update(savedEvents)
+				.set({ status: "pending" })
+				.where(eq(savedEvents.id, id));
+			await addEventsToCalendar({
+				userToken: session.googleAccessToken,
+				events: [matchingSavedEvent],
+			});
+			return { savedEvents: matchingSavedEvent };
 		}),
 	bulkExportSavedEvents: protectedProcedure
-		.input(z.object({ ids: z.array(savedEventIdSchema.shape.id) }))
-		.mutation(async ({ input: { ids } }) => {
-			return bulkExportSavedEvents(ids);
+		.input(z.object({ ids: z.array(z.string()) }))
+		.mutation(async ({ input: { ids }, ctx: { session } }) => {
+			const selectedSavedEvents = await db.query.savedEvents.findMany({
+				where: inArray(savedEvents.id, ids),
+			});
+			await db
+				.update(savedEvents)
+				.set({ status: "pending" })
+				.where(inArray(savedEvents.id, ids));
+			await addEventsToCalendar({
+				userToken: session.googleAccessToken,
+				events: selectedSavedEvents,
+			});
+			return { savedEvents: selectedSavedEvents };
 		}),
 });
-
-const bulkExportSavedEvents = async (ids: SavedEventId[]) => {
-	const { session } = await getUserAuth();
-	if (!session) {
-		throw { error: "No user session found" };
-	}
-	try {
-		const s = await db
-			.select()
-			.from(savedEvents)
-			.where(inArray(savedEvents.id, ids));
-		await db
-			.update(savedEvents)
-			.set({ status: "pending" })
-			.where(inArray(savedEvents.id, ids));
-		await addEventsToCalendar({
-			userToken: session.user.googleAccessToken,
-			events: s,
-		});
-		return { savedEvents: s };
-	} catch (err) {
-		const message = (err as Error).message ?? "Error, please try again";
-		console.error(message);
-		throw { error: message };
-	}
-};
 
 async function addEventsToCalendar({
 	userToken,
