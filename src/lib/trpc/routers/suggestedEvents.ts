@@ -1,71 +1,147 @@
+import { getUserAuth } from "@/lib/auth/utils";
+import { db } from "@/lib/db/index";
+import { type CompleteSavedEvent, savedEvents } from "@/lib/db/schema";
 import {
-	acceptSuggestedEvent,
-	bulkAcceptSuggestedEvents,
-	bulkRejectSuggestedEvents,
-	createSuggestedEvent,
-	deleteSuggestedEvent,
-	rejectSuggestedEvent,
-	updateSuggestedEvent,
-} from "@/lib/api/suggestedEvents/mutations";
-import {
-	getPendingSuggestedEvents,
-	getSuggestedEventById,
-	getSuggestedEvents,
-} from "@/lib/api/suggestedEvents/queries";
-import {
-	insertSuggestedEventParams,
+	type SuggestedEventId,
 	suggestedEventIdSchema,
-	updateSuggestedEventParams,
+	suggestedEvents,
 } from "@/lib/db/schema/suggestedEvents";
+import { nanoid } from "@/lib/utils";
+import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
-import { baseProcedure, createTRPCRouter } from "../init";
+import { createTRPCRouter, protectedProcedure } from "../init";
 
 export const suggestedEventsRouter = createTRPCRouter({
-	getSuggestedEvents: baseProcedure.query(async () => {
-		return getSuggestedEvents();
+	getPendingSuggestedEvents: protectedProcedure.query(async () => {
+		const rows = await db
+			.select()
+			.from(suggestedEvents)
+			.where(eq(suggestedEvents.status, "pending"));
+		return { pendingSuggestedEvents: rows };
 	}),
-	getPendingSuggestedEvents: baseProcedure.query(async () => {
-		return getPendingSuggestedEvents();
-	}),
-	getSuggestedEventById: baseProcedure
-		.input(suggestedEventIdSchema)
-		.query(async ({ input }) => {
-			return getSuggestedEventById(input.id);
-		}),
-	createSuggestedEvent: baseProcedure
-		.input(insertSuggestedEventParams)
-		.mutation(async ({ input }) => {
-			return createSuggestedEvent(input);
-		}),
-	updateSuggestedEvent: baseProcedure
-		.input(updateSuggestedEventParams)
-		.mutation(async ({ input }) => {
-			return updateSuggestedEvent(input.id, input);
-		}),
-	deleteSuggestedEvent: baseProcedure
-		.input(suggestedEventIdSchema)
-		.mutation(async ({ input }) => {
-			return deleteSuggestedEvent(input.id);
-		}),
+	acceptSuggestedEvent: protectedProcedure
+		.input(z.object({ id: z.string() }))
+		.mutation(async ({ input: { id: suggestedEventId }, ctx: { user } }) => {
+			try {
+				const result = await db.transaction(async (tx) => {
+					await tx
+						.update(suggestedEvents)
+						.set({ status: "approved" })
+						.where(eq(suggestedEvents.id, suggestedEventId));
 
-	acceptSuggestedEvent: baseProcedure
-		.input(suggestedEventIdSchema)
-		.mutation(async ({ input }) => {
-			return acceptSuggestedEvent(input.id);
+					const updatedSuggestedEvent =
+						await tx.query.suggestedEvents.findFirst({
+							where: eq(suggestedEvents.id, suggestedEventId),
+						});
+
+					if (!updatedSuggestedEvent) {
+						throw new Error("Suggested event not found");
+					}
+
+					const [savedEvent] = await tx
+						.insert(savedEvents)
+						.values({
+							...updatedSuggestedEvent,
+							id: nanoid(),
+							userId: user.id,
+							suggestedEventId,
+						})
+						.returning();
+
+					return { suggestedEvent: updatedSuggestedEvent, savedEvent };
+				});
+
+				return result;
+			} catch (err) {
+				const message = (err as Error).message ?? "Error, please try again";
+				console.error(message);
+				throw { error: message };
+			}
 		}),
-	bulkAcceptSuggestedEvents: baseProcedure
-		.input(z.object({ ids: z.array(suggestedEventIdSchema.shape.id) }))
+	bulkAcceptSuggestedEvents: protectedProcedure
+		.input(z.object({ ids: z.array(z.string()) }))
+		.mutation(async ({ input: { ids }, ctx: { user } }) => {
+			try {
+				const result = await db.transaction(async (tx) => {
+					await tx
+						.update(suggestedEvents)
+						.set({ status: "approved" })
+						.where(inArray(suggestedEvents.id, ids));
+
+					const updatedSuggestedEvents = await tx
+						.select()
+						.from(suggestedEvents)
+						.where(inArray(suggestedEvents.id, ids));
+
+					const insertedSavedEvents = await tx.insert(savedEvents).values(
+						updatedSuggestedEvents.map((event) => ({
+							...event,
+							id: nanoid(),
+							userId: user.id,
+							suggestedEventId: event.id,
+						})),
+					);
+
+					return {
+						suggestedEvents: updatedSuggestedEvents,
+						savedEvents: insertedSavedEvents,
+					};
+				});
+
+				return result;
+			} catch (err) {
+				const message = (err as Error).message ?? "Error, please try again";
+				console.error(message);
+				throw { error: message };
+			}
+		}),
+	rejectSuggestedEvent: protectedProcedure
+		.input(z.object({ id: z.string() }))
+		.mutation(async ({ input: { id: suggestedEventId } }) => {
+			try {
+				const [s] = await db
+					.update(suggestedEvents)
+					.set({ status: "rejected" })
+					.where(eq(suggestedEvents.id, suggestedEventId))
+					.returning();
+				return { suggestedEvent: s };
+			} catch (err) {
+				const message = (err as Error).message ?? "Error, please try again";
+				console.error(message);
+				throw { error: message };
+			}
+		}),
+	bulkRejectSuggestedEvents: protectedProcedure
+		.input(z.object({ ids: z.array(z.string()) }))
 		.mutation(async ({ input: { ids } }) => {
-			return bulkAcceptSuggestedEvents(ids);
-		}),
-	rejectSuggestedEvent: baseProcedure
-		.input(suggestedEventIdSchema)
-		.mutation(async ({ input }) => {
-			return rejectSuggestedEvent(input.id);
-		}),
-	bulkRejectSuggestedEvents: baseProcedure
-		.input(z.object({ ids: z.array(suggestedEventIdSchema.shape.id) }))
-		.mutation(async ({ input: { ids } }) => {
-			return bulkRejectSuggestedEvents(ids);
+			try {
+				await db
+					.update(suggestedEvents)
+					.set({ status: "rejected" })
+					.where(inArray(suggestedEvents.id, ids));
+			} catch (err) {
+				const message = (err as Error).message ?? "Error, please try again";
+				console.error(message);
+				throw { error: message };
+			}
 		}),
 });
+
+const getSuggestedEventByIdWithSavedEvents = async (id: SuggestedEventId) => {
+	const { id: suggestedEventId } = suggestedEventIdSchema.parse({ id });
+	const rows = await db
+		.select({ suggestedEvent: suggestedEvents, savedEvent: savedEvents })
+		.from(suggestedEvents)
+		.where(eq(suggestedEvents.id, suggestedEventId))
+		.leftJoin(
+			savedEvents,
+			eq(suggestedEvents.id, savedEvents.suggestedEventId),
+		);
+	if (rows.length === 0) return {};
+	const r = rows[0].suggestedEvent;
+	const rs = rows
+		.filter((r) => r.savedEvent !== null)
+		.map((s) => s.savedEvent) as CompleteSavedEvent[];
+
+	return { suggestedEvent: r, savedEvents: rs };
+};

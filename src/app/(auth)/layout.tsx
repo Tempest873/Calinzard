@@ -1,4 +1,4 @@
-import { getUserAuth } from "@/lib/auth/utils";
+import { getCurrentSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
 
 export default async function AuthLayout({
@@ -6,8 +6,8 @@ export default async function AuthLayout({
 }: {
 	children: React.ReactNode;
 }) {
-	const session = await getUserAuth();
-	if (session?.session) redirect("/dashboard");
+	const { session } = await getCurrentSession();
+	if (session) redirect("/dashboard");
 
 	return <div className="h-screen bg-muted pt-8">{children}</div>;
 }

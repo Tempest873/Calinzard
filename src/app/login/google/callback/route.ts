@@ -45,14 +45,18 @@ export async function GET(request: Request): Promise<Response> {
 		// Invalid code or client credentials
 		return new Response(null, { status: 400 });
 	}
-	const claimsUnparsed = decodeIdToken(tokens.idToken());
+	const idToken = tokens.idToken();
+	const claimsUnparsed = decodeIdToken(idToken);
+
+	const accessToken = tokens.accessToken();
+	const accessTokenExpiresAt = tokens.accessTokenExpiresAt();
 
 	const claimsResult = z
 		.object({
 			sub: z.string(),
 			name: z.string(),
-			picture: z.string(),
-			email: z.string(),
+			picture: z.string().url().optional(),
+			email: z.string().email(),
 		})
 		.safeParse(claimsUnparsed);
 
@@ -70,8 +74,8 @@ export async function GET(request: Request): Promise<Response> {
 		const session = await createSession({
 			token: sessionToken,
 			userId: existingUser.id,
-			googleAccessToken: tokens.accessToken(),
-			googleAccessTokenExpiresAt: tokens.accessTokenExpiresAt(),
+			googleAccessToken: accessToken,
+			googleAccessTokenExpiresAt: accessTokenExpiresAt,
 			googleRefreshToken: tokens.hasRefreshToken()
 				? tokens.refreshToken()
 				: null,
@@ -91,9 +95,9 @@ export async function GET(request: Request): Promise<Response> {
 	const session = await createSession({
 		token: sessionToken,
 		userId: user.id,
-		googleAccessToken: tokens.accessToken(),
-		googleAccessTokenExpiresAt: tokens.accessTokenExpiresAt(),
-		googleRefreshToken: tokens.refreshToken(),
+		googleAccessToken: accessToken,
+		googleAccessTokenExpiresAt: accessTokenExpiresAt,
+		googleRefreshToken: tokens.hasRefreshToken() ? tokens.refreshToken() : null,
 	});
 	await setSessionTokenCookie(sessionToken, session.expiresAt);
 	return new Response(null, {

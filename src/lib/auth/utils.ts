@@ -1,13 +1,12 @@
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 
 import type { Cookie } from "lucia";
 
+import { getCurrentSession } from "../auth";
 import {
 	type UsernameAndPassword,
 	authenticationSchema,
 } from "../db/schema/auth";
-import { getCurrentSession } from "../auth";
 
 export type AuthSession = {
 	session: {
@@ -33,11 +32,6 @@ export const getUserAuth = async (): Promise<AuthSession> => {
 			},
 		},
 	};
-};
-
-export const checkAuth = async () => {
-	const { session } = await getCurrentSession();
-	if (!session) redirect("/sign-in");
 };
 
 export const genericError = { error: "Error, please try again." };

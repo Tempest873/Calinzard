@@ -1,9 +1,7 @@
-import { checkAuth } from "@/lib/auth/utils";
 import { HydrateClient, trpc } from "@/lib/trpc/server";
 import { DataTableDemo } from "./components/DataTable";
 
 export default async function SavedEvents() {
-	await checkAuth();
 	void trpc.savedEvents.getSavedEvents.prefetch();
 
 	return (

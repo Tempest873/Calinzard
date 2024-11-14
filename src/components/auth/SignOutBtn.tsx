@@ -1,22 +1,27 @@
 "use client";
 
-import { signOutAction } from "@/lib/actions/users";
-import { useFormStatus } from "react-dom";
 import { Button } from "../ui/button";
+import { trpc } from "@/lib/trpc/client";
+import { useRouter } from "next/navigation";
 
 export default function SignOutBtn() {
+	const router = useRouter();
+	const utils = trpc.useUtils();
+	const { mutate: signOut, isPending } = trpc.auth.signOut.useMutation({
+		onSuccess: () => {
+			utils.invalidate();
+			router.push("/sign-in");
+		},
+	});
 	return (
-		<form action={signOutAction} className="w-full text-left">
-			<Btn />
-		</form>
-	);
-}
-
-const Btn = () => {
-	const { pending } = useFormStatus();
-	return (
-		<Button type="submit" disabled={pending} variant={"destructive"}>
-			Sign{pending ? "ing" : ""} out
+		<Button
+			onClick={() => signOut()}
+			type="submit"
+			disabled={isPending}
+			variant={"destructive"}
+			className="w-full text-left"
+		>
+			Sign{isPending ? "ing" : ""} out
 		</Button>
 	);
-};
+}

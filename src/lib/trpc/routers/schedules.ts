@@ -1,38 +1,22 @@
-import {
-	createSchedule,
-	deleteSchedule,
-	updateSchedule,
-} from "@/lib/api/schedules/mutations";
-import { getScheduleById, getSchedules } from "@/lib/api/schedules/queries";
-import {
-	insertScheduleParams,
-	scheduleIdSchema,
-	updateScheduleParams,
-} from "@/lib/db/schema/schedules";
-import { baseProcedure, createTRPCRouter } from "../init";
+import { db } from "@/lib/db/index";
+import { scheduleIdSchema, schedules } from "@/lib/db/schema/schedules";
+import { and, eq } from "drizzle-orm";
+import { createTRPCRouter, protectedProcedure } from "../init";
 
 export const schedulesRouter = createTRPCRouter({
-	getSchedules: baseProcedure.query(async () => {
-		return getSchedules();
+	getSchedules: protectedProcedure.query(async ({ ctx: { user } }) => {
+		const allSchedules = await db
+			.select()
+			.from(schedules)
+			.where(eq(schedules.userId, user.id));
+		return allSchedules;
 	}),
-	getScheduleById: baseProcedure
+	getScheduleById: protectedProcedure
 		.input(scheduleIdSchema)
-		.query(async ({ input }) => {
-			return getScheduleById(input.id);
-		}),
-	createSchedule: baseProcedure
-		.input(insertScheduleParams)
-		.mutation(async ({ input }) => {
-			return createSchedule(input);
-		}),
-	updateSchedule: baseProcedure
-		.input(updateScheduleParams)
-		.mutation(async ({ input }) => {
-			return updateSchedule(input.id, input);
-		}),
-	deleteSchedule: baseProcedure
-		.input(scheduleIdSchema)
-		.mutation(async ({ input }) => {
-			return deleteSchedule(input.id);
+		.query(async ({ input, ctx: { user } }) => {
+			const maybeSchedule = await db.query.schedules.findFirst({
+				where: and(eq(schedules.id, input.id), eq(schedules.userId, user.id)),
+			});
+			return maybeSchedule;
 		}),
 });
