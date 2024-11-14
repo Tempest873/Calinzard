@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 
 export default async function Home() {
 	const { session } = await getUserAuth();
-	redirect("/launch");
 	return (
 		<main className="">
 			<h1 className="my-2 font-bold text-2xl">Profile</h1>

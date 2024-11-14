@@ -1,17 +1,6 @@
-import { extractEventsFromEmail } from "@/lib/api/gmails/extractEventsFromEmail";
-import { getGmailsAfterDate } from "@/lib/api/gmails/getGmailsAfterDate";
-import { db } from "@/lib/db";
-import {
-	type NewEmail,
-	type NewSuggestedEvent,
-	type Session,
-	emails,
-	suggestedEvents,
-} from "@/lib/db/schema";
-import { z } from "zod";
-import { createTRPCRouter, protectedProcedure } from "../init";
 import { deleteSessionTokenCookie, invalidateSession } from "@/lib/auth";
 import { TRPCError } from "@trpc/server";
+import { createTRPCRouter, protectedProcedure } from "../init";
 
 export const authRouter = createTRPCRouter({
 	signOut: protectedProcedure.mutation(async ({ ctx: { session } }) => {
