@@ -2,7 +2,7 @@
 
 import { Button } from "../ui/button";
 import { trpc } from "@/lib/trpc/client";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 
 export default function SignOutBtn() {
 	const router = useRouter();
