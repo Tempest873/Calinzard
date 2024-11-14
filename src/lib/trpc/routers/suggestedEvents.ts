@@ -2,28 +2,16 @@ import { getUserAuth } from "@/lib/auth/utils";
 import { db } from "@/lib/db/index";
 import { type CompleteSavedEvent, savedEvents } from "@/lib/db/schema";
 import {
-	type NewSuggestedEventParams,
 	type SuggestedEventId,
-	type UpdateSuggestedEventParams,
-	insertSuggestedEventParams,
-	insertSuggestedEventSchema,
 	suggestedEventIdSchema,
 	suggestedEvents,
-	updateSuggestedEventParams,
-	updateSuggestedEventSchema,
 } from "@/lib/db/schema/suggestedEvents";
 import { nanoid } from "@/lib/utils";
 import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "../init";
-import { TRPCError } from "@trpc/server";
 
 export const suggestedEventsRouter = createTRPCRouter({
-	getSuggestedEvents: protectedProcedure.query(async () => {
-		const rows = await db.select().from(suggestedEvents);
-		const s = rows;
-		return { suggestedEvents: s };
-	}),
 	getPendingSuggestedEvents: protectedProcedure.query(async () => {
 		const rows = await db
 			.select()
@@ -31,20 +19,6 @@ export const suggestedEventsRouter = createTRPCRouter({
 			.where(eq(suggestedEvents.status, "pending"));
 		return { pendingSuggestedEvents: rows };
 	}),
-	getSuggestedEventById: protectedProcedure
-		.input(z.object({ id: z.string() }))
-		.query(async ({ input: { id: suggestedEventId } }) => {
-			const maybeSuggestedEvent = await db.query.suggestedEvents.findFirst({
-				where: eq(suggestedEvents.id, suggestedEventId),
-			});
-			if (!maybeSuggestedEvent)
-				throw new TRPCError({
-					code: "NOT_FOUND",
-					message: `Suggested event with id ${suggestedEventId} not found`,
-				});
-			const suggestedEvent = maybeSuggestedEvent;
-			return suggestedEvent;
-		}),
 	acceptSuggestedEvent: protectedProcedure
 		.input(suggestedEventIdSchema)
 		.mutation(async ({ input }) => {
