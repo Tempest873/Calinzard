@@ -29,7 +29,7 @@ export default function LandingPage() {
 	const [date, setDate] = useState<Date>();
 	const router = useRouter();
 	const { mutate: launchEmails, isPending: isLaunchingEmails } =
-		trpc.launch.launchEmails.useMutation({
+		trpc.gmails.processGmailsAfterDate.useMutation({
 			onSuccess: (res) => {
 				toast.success(`Processed ${res.emails.length} emails!`, {
 					description: `${res.events.length} events extracted!`,
