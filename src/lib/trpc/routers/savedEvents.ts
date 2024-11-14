@@ -70,52 +70,6 @@ export const savedEventsRouter = createTRPCRouter({
 			const s = { ...row.savedEvent, suggestedEvent: row.suggestedEvent };
 			return { savedEvent: s };
 		}),
-	updateSavedEvent: protectedProcedure
-		.input(updateSavedEventParams)
-		.mutation(async ({ input: savedEvent, ctx: { user } }) => {
-			const savedEventId = savedEvent.id;
-			const newSavedEvent = updateSavedEventSchema.parse({
-				...savedEvent,
-				userId: user.id,
-			});
-			try {
-				const [s] = await db
-					.update(savedEvents)
-					.set({ ...newSavedEvent, updatedAt: new Date() })
-					.where(
-						and(
-							eq(savedEvents.id, savedEventId),
-							eq(savedEvents.userId, user.id),
-						),
-					)
-					.returning();
-				return { savedEvent: s };
-			} catch (err) {
-				const message = (err as Error).message ?? "Error, please try again";
-				console.error(message);
-				throw { error: message };
-			}
-		}),
-	deleteSavedEvent: protectedProcedure
-		.input(savedEventIdSchema)
-		.mutation(async ({ input: { id: savedEventId }, ctx: { user } }) => {
-			try {
-				const [s] = await db
-					.delete(savedEvents)
-					.where(
-						and(
-							eq(savedEvents.id, savedEventId),
-							eq(savedEvents.userId, user.id),
-						),
-					)
-					.returning();
-				return { savedEvent: s };
-			} catch (err) {
-				const message = (err as Error).message ?? "Error, please try again";
-				console.error(message);
-				throw { error: message };
-			}
-		}),
 	exportSavedEvent: protectedProcedure
 		.input(savedEventIdSchema)
 		.mutation(async ({ input }) => {
