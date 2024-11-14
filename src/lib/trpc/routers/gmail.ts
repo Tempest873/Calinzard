@@ -1,23 +1,40 @@
-import { getUserAuth } from "@/lib/auth/utils";
+import { extractEventsFromEmail } from "@/lib/api/gmails/extractEventsFromEmail";
+import { getGmailsAfterDate } from "@/lib/api/gmails/getGmailsAfterDate";
 import { db } from "@/lib/db";
 import {
 	type NewEmail,
 	type NewSuggestedEvent,
+	type Session,
 	emails,
 	suggestedEvents,
 } from "@/lib/db/schema";
-import { extractEventsFromEmail } from "./extractEventsFromEmail";
-import { getGmailsAfterDate } from "./getGmailsAfterDate";
-export async function processGmailsAfterDate({
+import { z } from "zod";
+import { createTRPCRouter, protectedProcedure } from "../init";
+
+export const gmailsRouter = createTRPCRouter({
+	processGmailsAfterDate: protectedProcedure
+		.input(z.object({ startDate: z.date() }))
+		.mutation(async ({ input: { startDate }, ctx: { session } }) => {
+			const { emails, events } = await processGmailsAfterDate({
+				session,
+				token: session.googleAccessToken,
+				date: startDate,
+			});
+			return { emails, events };
+		}),
+});
+
+async function processGmailsAfterDate({
+	session,
 	token,
 	maxResults = 75,
 	date,
 }: {
+	session: Session;
 	token: string;
 	maxResults?: number;
 	date: Date;
 }) {
-	const { session } = await getUserAuth();
 	const gmails = await getGmailsAfterDate({ token, maxResults, date });
 	const newEmails: NewEmail[] = gmails.map((email) => ({
 		...email,
