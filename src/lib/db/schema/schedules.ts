@@ -1,4 +1,3 @@
-import type { getSchedules } from "@/lib/api/schedules/queries";
 import { nanoid, timestamps } from "@/lib/utils";
 import { sql } from "drizzle-orm";
 import {
@@ -32,20 +31,4 @@ export const insertScheduleParams = baseSchema.extend({}).omit({
 	userId: true,
 });
 
-export const updateScheduleSchema = baseSchema;
-export const updateScheduleParams = baseSchema.extend({}).omit({
-	userId: true,
-});
 export const scheduleIdSchema = baseSchema.pick({ id: true });
-
-// Types for schedules - used to type API request params and within Components
-export type Schedule = typeof schedules.$inferSelect;
-export type NewSchedule = z.infer<typeof insertScheduleSchema>;
-export type NewScheduleParams = z.infer<typeof insertScheduleParams>;
-export type UpdateScheduleParams = z.infer<typeof updateScheduleParams>;
-export type ScheduleId = z.infer<typeof scheduleIdSchema>["id"];
-
-// this type infers the return from getSchedules() - meaning it will include any joins
-export type CompleteSchedule = Awaited<
-	ReturnType<typeof getSchedules>
->["schedules"][number];
