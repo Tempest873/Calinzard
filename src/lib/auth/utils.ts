@@ -35,11 +35,6 @@ export const getUserAuth = async (): Promise<AuthSession> => {
 	};
 };
 
-export const checkAuth = async () => {
-	const { session } = await getCurrentSession();
-	if (!session) redirect("/sign-in");
-};
-
 export const genericError = { error: "Error, please try again." };
 
 export const setAuthCookie = async (cookie: Cookie) => {

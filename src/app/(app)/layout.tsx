@@ -2,16 +2,18 @@ import { Logo } from "@/components/Logo";
 import Navbar from "@/components/Navbar";
 import Sidebar from "@/components/Sidebar";
 import { Toaster } from "@/components/ui/sonner";
-import { checkAuth } from "@/lib/auth/utils";
+import { getCurrentSession } from "@/lib/auth";
 import { TRPCProvider } from "@/lib/trpc/client";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 export default async function AppLayout({
 	children,
 }: {
 	children: React.ReactNode;
 }) {
-	await checkAuth();
+	const { session } = await getCurrentSession();
+	if (!session) redirect("/sign-in");
 	return (
 		<main>
 			<TRPCProvider>
