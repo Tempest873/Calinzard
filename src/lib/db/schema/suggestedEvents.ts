@@ -58,8 +58,3 @@ export type UpdateSuggestedEventParams = z.infer<
 	typeof updateSuggestedEventParams
 >;
 export type SuggestedEventId = z.infer<typeof suggestedEventIdSchema>["id"];
-
-// this type infers the return from getSuggestedEvents() - meaning it will include any joins
-export type CompleteSuggestedEvent = Awaited<
-	ReturnType<typeof getSuggestedEvents>
->["suggestedEvents"][number];
