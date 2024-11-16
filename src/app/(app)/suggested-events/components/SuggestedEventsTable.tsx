@@ -117,7 +117,7 @@ export const columns: ColumnDef<SuggestedEvent>[] = [
 			const { mutate: acceptSuggestedEvent, isPending: isAccepting } =
 				trpc.suggestedEvents.acceptSuggestedEvent.useMutation({
 					onSuccess: async (data) => {
-						await utils.suggestedEvents.getUnprocessedSuggestedEvents.invalidate();
+						await utils.suggestedEvents.getSuggestedEvents.invalidate();
 						toast.success("Accepted Event!");
 					},
 				});
@@ -125,7 +125,7 @@ export const columns: ColumnDef<SuggestedEvent>[] = [
 			const { mutate: rejectSuggestedEvent, isPending: isRejecting } =
 				trpc.suggestedEvents.rejectSuggestedEvent.useMutation({
 					onSuccess: async (data) => {
-						await utils.suggestedEvents.getUnprocessedSuggestedEvents.invalidate();
+						await utils.suggestedEvents.getSuggestedEvents.invalidate();
 						toast.success("Rejected Event!");
 					},
 				});
@@ -201,9 +201,11 @@ export const columns: ColumnDef<SuggestedEvent>[] = [
 	},
 ];
 
-export function UnprocessedSavedEventsTable() {
-	const { data: unprocessedSavedEvents, isPending } =
-		trpc.suggestedEvents.getUnprocessedSuggestedEvents.useQuery();
+export function SuggestedEventsTable() {
+	const { data: suggestedEvents, isPending } =
+		trpc.suggestedEvents.getSuggestedEvents.useQuery({
+			withStatuses: ["unprocessed"],
+		});
 
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -215,7 +217,7 @@ export function UnprocessedSavedEventsTable() {
 	const { mutate: bulkAcceptSuggestedEvents, isPending: isAcceptingBulk } =
 		trpc.suggestedEvents.bulkAcceptSuggestedEvents.useMutation({
 			onSuccess: async () => {
-				await utils.suggestedEvents.getUnprocessedSuggestedEvents.invalidate();
+				await utils.suggestedEvents.getSuggestedEvents.invalidate();
 				toast.success("Accepted selected events!");
 			},
 		});
@@ -223,13 +225,13 @@ export function UnprocessedSavedEventsTable() {
 	const { mutate: bulkRejectSuggestedEvents, isPending: isRejectingBulk } =
 		trpc.suggestedEvents.bulkRejectSuggestedEvents.useMutation({
 			onSuccess: async () => {
-				await utils.suggestedEvents.getUnprocessedSuggestedEvents.invalidate();
+				await utils.suggestedEvents.getSuggestedEvents.invalidate();
 				toast.success("Rejected selected events!");
 			},
 		});
 
 	const table = useReactTable({
-		data: unprocessedSavedEvents ?? [],
+		data: suggestedEvents ?? [],
 		columns,
 		onSortingChange: setSorting,
 		onColumnFiltersChange: setColumnFilters,

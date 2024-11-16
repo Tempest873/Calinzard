@@ -7,13 +7,19 @@ import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "../init";
 
 export const suggestedEventsRouter = createTRPCRouter({
-	getUnprocessedSuggestedEvents: protectedProcedure.query(async () => {
-		const unprocessedSuggestedEvents = await db
-			.select()
-			.from(suggestedEvents)
-			.where(eq(suggestedEvents.status, "unprocessed"));
-		return unprocessedSuggestedEvents;
-	}),
+	getSuggestedEvents: protectedProcedure
+		.input(
+			z.object({
+				withStatuses: z.array(z.enum(["unprocessed", "approved", "rejected"])),
+			}),
+		)
+		.query(async ({ input: { withStatuses } }) => {
+			const filteredSuggestedEvents = await db
+				.select()
+				.from(suggestedEvents)
+				.where(inArray(suggestedEvents.status, withStatuses));
+			return filteredSuggestedEvents;
+		}),
 	acceptSuggestedEvent: protectedProcedure
 		.input(z.object({ id: z.string() }))
 		.mutation(async ({ input: { id: suggestedEventId }, ctx: { user } }) => {
