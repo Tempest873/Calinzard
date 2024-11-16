@@ -27,6 +27,7 @@ export const emails = pgTable("emails", {
 
 export const selectEmailSchema = createSelectSchema(emails);
 
+export type Email = typeof emails.$inferSelect;
 export type NewEmail = typeof emails.$inferInsert;
 
 // this type infers the return from getEmails() - meaning it will include any joins
