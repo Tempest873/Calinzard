@@ -5,7 +5,6 @@ import { nanoid } from "@/lib/utils";
 import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "../init";
-import { TRPCError } from "@trpc/server";
 
 export const suggestedEventsRouter = createTRPCRouter({
 	getSuggestedEvents: protectedProcedure
@@ -24,42 +23,34 @@ export const suggestedEventsRouter = createTRPCRouter({
 	acceptSuggestedEvent: protectedProcedure
 		.input(z.object({ id: z.string() }))
 		.mutation(async ({ input: { id: suggestedEventId }, ctx: { user } }) => {
-			try {
-				const result = await db.transaction(async (tx) => {
-					await tx
-						.update(suggestedEvents)
-						.set({ status: "approved" })
-						.where(eq(suggestedEvents.id, suggestedEventId));
+			const result = await db.transaction(async (tx) => {
+				await tx
+					.update(suggestedEvents)
+					.set({ status: "approved" })
+					.where(eq(suggestedEvents.id, suggestedEventId));
 
-					const updatedSuggestedEvent =
-						await tx.query.suggestedEvents.findFirst({
-							where: eq(suggestedEvents.id, suggestedEventId),
-						});
-
-					if (!updatedSuggestedEvent) {
-						throw new Error("Suggested event not found");
-					}
-
-					const [savedEvent] = await tx
-						.insert(savedEvents)
-						.values({
-							...updatedSuggestedEvent,
-							id: nanoid(),
-							userId: user.id,
-							suggestedEventId,
-						})
-						.returning();
-
-					return { suggestedEvent: updatedSuggestedEvent, savedEvent };
+				const updatedSuggestedEvent = await tx.query.suggestedEvents.findFirst({
+					where: eq(suggestedEvents.id, suggestedEventId),
 				});
 
-				return result;
-			} catch (err) {
-				throw new TRPCError({
-					code: "INTERNAL_SERVER_ERROR",
-					message: "Error accepting suggested event",
-				});
-			}
+				if (!updatedSuggestedEvent) {
+					throw new Error("Suggested event not found");
+				}
+
+				const [savedEvent] = await tx
+					.insert(savedEvents)
+					.values({
+						...updatedSuggestedEvent,
+						id: nanoid(),
+						userId: user.id,
+						suggestedEventId,
+					})
+					.returning();
+
+				return { suggestedEvent: updatedSuggestedEvent, savedEvent };
+			});
+
+			return result;
 		}),
 	bulkAcceptSuggestedEvents: protectedProcedure
 		.input(z.object({ ids: z.array(z.string()) }))
