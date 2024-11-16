@@ -46,7 +46,7 @@ export const emailsRouter = createTRPCRouter({
 		}),
 	extractEventsFromEmail: protectedProcedure
 		.input(selectEmailSchema)
-		.mutation(async ({ input: email, ctx: { user } }) => {
+		.mutation(async ({ input: email }) => {
 			const extractedEvents = await extractEventsFromEmail(email);
 			if (extractedEvents.length > 0) {
 				await db
