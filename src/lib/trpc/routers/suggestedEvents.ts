@@ -44,6 +44,7 @@ export const suggestedEventsRouter = createTRPCRouter({
 						id: nanoid(),
 						userId: user.id,
 						suggestedEventId,
+						status: "unprocessed",
 					})
 					.returning();
 
