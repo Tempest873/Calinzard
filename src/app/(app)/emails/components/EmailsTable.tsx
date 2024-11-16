@@ -115,6 +115,11 @@ const columns = [
 							description: JSON.stringify(extractedEvents),
 						});
 					},
+					onError: (error) => {
+						toast.error("Failed to process email", {
+							description: error.message,
+						});
+					},
 				});
 
 			return (
