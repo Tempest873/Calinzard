@@ -1,5 +1,5 @@
 import type { NewSuggestedEvent } from "@/lib/db/schema";
-import type { NewEmail } from "@/lib/db/schema/emails";
+import type { Email, NewEmail } from "@/lib/db/schema/emails";
 import { env } from "@/lib/env.mjs";
 import { createOpenAI as createGroq } from "@ai-sdk/openai";
 import { generateObject } from "ai";
@@ -16,7 +16,7 @@ function truncateContent(content: string, limit: number): string {
 	return `${content.slice(0, limit)}... [Content truncated due to length]`;
 }
 
-export async function extractEventsFromEmail(email: NewEmail) {
+export async function extractEventsFromEmail(email: Email) {
 	try {
 		const groq = createGroq({
 			baseURL: "https://api.groq.com/openai/v1",
