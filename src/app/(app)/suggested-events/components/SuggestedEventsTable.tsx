@@ -32,6 +32,7 @@ import {
 	type ColumnFiltersState,
 	type SortingState,
 	type VisibilityState,
+	createColumnHelper,
 	flexRender,
 	getCoreRowModel,
 	getFilteredRowModel,
@@ -51,8 +52,10 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 
-export const columns: ColumnDef<SuggestedEvent>[] = [
-	{
+const columnHelper = createColumnHelper<SuggestedEvent>();
+
+export const columns = [
+	columnHelper.display({
 		id: "select",
 		header: ({ table }) => (
 			<Checkbox
@@ -73,9 +76,8 @@ export const columns: ColumnDef<SuggestedEvent>[] = [
 		),
 		enableSorting: false,
 		enableHiding: false,
-	},
-	{
-		accessorKey: "title",
+	}),
+	columnHelper.accessor("title", {
 		header: ({ column }) => (
 			<Button
 				variant="ghost"
@@ -85,26 +87,23 @@ export const columns: ColumnDef<SuggestedEvent>[] = [
 				<ArrowUpDown className="ml-2 h-4 w-4" />
 			</Button>
 		),
-	},
-	{
-		accessorKey: "startTime",
+	}),
+	columnHelper.accessor("startTime", {
 		header: "Start Date",
-		cell: ({ row }) => (
-			<div>{format(new Date(row.getValue("startTime")), "PP 'at' p")}</div>
+		cell: ({ getValue }) => (
+			<div>{format(new Date(getValue()), "PP 'at' p")}</div>
 		),
-	},
-	{
-		accessorKey: "endTime",
+	}),
+	columnHelper.accessor("endTime", {
 		header: "End Date",
-		cell: ({ row }) => (
-			<div>{format(new Date(row.getValue("endTime")), "PP 'at' p")}</div>
+		cell: ({ getValue }) => (
+			<div>{format(new Date(getValue()), "PP 'at' p")}</div>
 		),
-	},
-	{
-		accessorKey: "location",
+	}),
+	columnHelper.accessor("location", {
 		header: "Location",
-	},
-	{
+	}),
+	columnHelper.display({
 		id: "actions",
 		enableHiding: false,
 		cell: ({ row }) => {
@@ -196,7 +195,7 @@ export const columns: ColumnDef<SuggestedEvent>[] = [
 				</div>
 			);
 		},
-	},
+	}),
 ];
 
 export function SuggestedEventsTable() {

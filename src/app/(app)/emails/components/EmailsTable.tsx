@@ -33,6 +33,7 @@ import {
 	type ColumnFiltersState,
 	type SortingState,
 	type VisibilityState,
+	createColumnHelper,
 	flexRender,
 	getCoreRowModel,
 	getFilteredRowModel,
@@ -51,8 +52,10 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 
-const columns: ColumnDef<Email>[] = [
-	{
+const columnHelper = createColumnHelper<Email>();
+
+const columns = [
+	columnHelper.display({
 		id: "select",
 		header: ({ table }) => (
 			<Checkbox
@@ -73,9 +76,8 @@ const columns: ColumnDef<Email>[] = [
 		),
 		enableSorting: false,
 		enableHiding: false,
-	},
-	{
-		accessorKey: "subject",
+	}),
+	columnHelper.accessor("subject", {
 		header: ({ column }) => (
 			<Button
 				variant="ghost"
@@ -85,23 +87,19 @@ const columns: ColumnDef<Email>[] = [
 				<ArrowUpDown className="ml-2 h-4 w-4" />
 			</Button>
 		),
-	},
-	{
-		accessorKey: "sender",
+	}),
+	columnHelper.accessor("sender", {
 		header: "From",
-	},
-	{
-		accessorKey: "receivedAt",
+	}),
+	columnHelper.accessor("receivedAt", {
 		header: "Received",
-		cell: ({ row }) => (
+		cell: ({ getValue }) => (
 			<div>
-				{row.getValue("receivedAt")
-					? format(new Date(row.getValue("receivedAt")), "PP 'at' p")
-					: "N/A"}
+				{getValue() ? format(new Date(getValue()), "PP 'at' p") : "N/A"}
 			</div>
 		),
-	},
-	{
+	}),
+	columnHelper.display({
 		id: "actions",
 		enableHiding: false,
 		cell: ({ row }) => {
@@ -163,7 +161,7 @@ const columns: ColumnDef<Email>[] = [
 				</div>
 			);
 		},
-	},
+	}),
 ];
 
 export function EmailsTable() {
