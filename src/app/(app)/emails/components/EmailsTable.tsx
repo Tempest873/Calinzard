@@ -112,9 +112,9 @@ const columns: ColumnDef<Email>[] = [
 
 			const { mutate: processEmail, isPending } =
 				trpc.emails.extractEventsFromEmailById.useMutation({
-					onSuccess: async () => {
+					onSuccess: async (extractedEvents) => {
 						await utils.emails.getEmails.invalidate();
-						toast.success("Email processed successfully!");
+						toast.success(`Extracted ${extractedEvents.length} events!`);
 					},
 				});
 
