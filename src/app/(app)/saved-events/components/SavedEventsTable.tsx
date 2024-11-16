@@ -5,6 +5,9 @@ import {
 	DropdownMenu,
 	DropdownMenuCheckboxItem,
 	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
@@ -25,10 +28,10 @@ import {
 import type { SavedEvent } from "@/lib/db/schema";
 import { trpc } from "@/lib/trpc/client";
 import {
-	type ColumnDef,
 	type ColumnFiltersState,
 	type SortingState,
 	type VisibilityState,
+	createColumnHelper,
 	flexRender,
 	getCoreRowModel,
 	getFilteredRowModel,
@@ -37,12 +40,20 @@ import {
 	useReactTable,
 } from "@tanstack/react-table";
 import { format } from "date-fns";
-import { ArrowUpDown, CheckIcon, ChevronDown, Loader2 } from "lucide-react";
+import {
+	ArrowUpDown,
+	CheckIcon,
+	ChevronDown,
+	Loader2,
+	MoreHorizontal,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-export const columns: ColumnDef<SavedEvent>[] = [
-	{
+const columnHelper = createColumnHelper<SavedEvent>();
+
+export const columns = [
+	columnHelper.display({
 		id: "select",
 		header: ({ table }) => (
 			<Checkbox
@@ -63,9 +74,8 @@ export const columns: ColumnDef<SavedEvent>[] = [
 		),
 		enableSorting: false,
 		enableHiding: false,
-	},
-	{
-		accessorKey: "title",
+	}),
+	columnHelper.accessor("title", {
 		header: ({ column }) => (
 			<Button
 				variant="ghost"
@@ -75,37 +85,37 @@ export const columns: ColumnDef<SavedEvent>[] = [
 				<ArrowUpDown className="ml-2 h-4 w-4" />
 			</Button>
 		),
-	},
-	{
-		accessorKey: "startTime",
+	}),
+	columnHelper.accessor("startTime", {
 		header: "Start Date",
-		cell: ({ row }) => (
-			<div>{format(new Date(row.getValue("startTime")), "PP 'at' p")}</div>
-		),
-	},
-	{
-		accessorKey: "endTime",
+		cell: ({ getValue }) => {
+			const value = getValue();
+			if (!value) return "N/A";
+			return <div>{format(new Date(value), "PP 'at' p")}</div>;
+		},
+	}),
+	columnHelper.accessor("endTime", {
 		header: "End Date",
-		cell: ({ row }) => (
-			<div>{format(new Date(row.getValue("endTime")), "PP 'at' p")}</div>
-		),
-	},
-	{
-		accessorKey: "location",
+		cell: ({ getValue }) => {
+			const value = getValue();
+			if (!value) return "N/A";
+			return <div>{format(new Date(value), "PP 'at' p")}</div>;
+		},
+	}),
+	columnHelper.accessor("location", {
 		header: "Location",
-	},
-	{
+	}),
+	columnHelper.display({
 		id: "actions",
 		enableHiding: false,
 		cell: ({ row }) => {
 			const event = row.original;
-
 			const utils = trpc.useUtils();
 
 			const { mutate: exportSavedEvent, isPending: isExporting } =
 				trpc.savedEvents.exportSavedEvent.useMutation({
-					onSuccess: async (data) => {
-						await utils.savedEvents.getUnprocessedSavedEvents.invalidate();
+					onSuccess: async () => {
+						await utils.savedEvents.getSavedEvents.invalidate();
 						toast.success("Exported Event!");
 					},
 				});
@@ -121,7 +131,7 @@ export const columns: ColumnDef<SavedEvent>[] = [
 									onClick={() => exportSavedEvent({ id: event.id })}
 									disabled={isExporting}
 								>
-									<span className="sr-only">Open menu</span>
+									<span className="sr-only">Export event</span>
 									{isExporting ? (
 										<Loader2 className="h-4 w-4 animate-spin" />
 									) : (
@@ -134,14 +144,33 @@ export const columns: ColumnDef<SavedEvent>[] = [
 							</TooltipContent>
 						</Tooltip>
 					</TooltipProvider>
+					<DropdownMenu>
+						<DropdownMenuTrigger asChild>
+							<Button variant="ghost" className="h-8 w-8 p-0">
+								<span className="sr-only">Open menu</span>
+								<MoreHorizontal className="h-4 w-4" />
+							</Button>
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="end">
+							<DropdownMenuLabel>Actions</DropdownMenuLabel>
+							<DropdownMenuItem
+								onClick={() => navigator.clipboard.writeText(event.id)}
+							>
+								Copy event ID
+							</DropdownMenuItem>
+							<DropdownMenuSeparator />
+							<DropdownMenuItem>View event details</DropdownMenuItem>
+							<DropdownMenuItem>Edit event</DropdownMenuItem>
+						</DropdownMenuContent>
+					</DropdownMenu>
 				</div>
 			);
 		},
-	},
+	}),
 ];
 
 export function SavedEventsTable() {
-	const { data: savedEvents, isPending: isUnprocessedSavedEvents } =
+	const { data: savedEvents, isPending } =
 		trpc.savedEvents.getSavedEvents.useQuery();
 
 	const { data, isLoading } =
@@ -156,6 +185,7 @@ export function SavedEventsTable() {
 	const { mutate: bulkExportSavedEvents, isPending: isExportingBulk } =
 		trpc.savedEvents.bulkExportSavedEvents.useMutation({
 			onSuccess: async () => {
+				await utils.savedEvents.getSavedEvents.invalidate();
 				toast.success("Exported selected events!");
 			},
 		});

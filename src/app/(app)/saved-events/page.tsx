@@ -1,5 +1,5 @@
 import { HydrateClient, trpc } from "@/lib/trpc/server";
-import { DataTableDemo } from "./components/DataTable";
+import { SavedEventsTable } from "./components/SavedEventsTable";
 
 export default async function SavedEvents() {
 	void trpc.savedEvents.getSavedEvents.prefetch();
@@ -13,7 +13,7 @@ export default async function SavedEvents() {
 							<h1 className="mb-6 font-bold text-3xl tracking-tighter sm:text-4xl">
 								Saved Events
 							</h1>
-							<DataTableDemo />
+							<SavedEventsTable />
 						</div>
 					</section>
 				</main>
