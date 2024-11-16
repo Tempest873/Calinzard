@@ -121,6 +121,11 @@ export const columns = [
 						await utils.suggestedEvents.getSuggestedEvents.invalidate();
 						toast.success("Accepted Event!");
 					},
+					onError: (error) => {
+						toast.error("Error accepting suggested event", {
+							description: error.message,
+						});
+					},
 				});
 
 			const { mutate: rejectSuggestedEvent, isPending: isRejecting } =
@@ -128,6 +133,11 @@ export const columns = [
 					onSuccess: async (data) => {
 						await utils.suggestedEvents.getSuggestedEvents.invalidate();
 						toast.success("Rejected Event!");
+					},
+					onError: (error) => {
+						toast.error("Error rejecting suggested event", {
+							description: error.message,
+						});
 					},
 				});
 
@@ -221,6 +231,11 @@ export function SuggestedEventsTable() {
 				await utils.suggestedEvents.getSuggestedEvents.invalidate();
 				toast.success("Accepted selected events!");
 			},
+			onError: (error) => {
+				toast.error("Error accepting suggested events", {
+					description: error.message,
+				});
+			},
 		});
 
 	const { mutate: bulkRejectSuggestedEvents, isPending: isRejectingBulk } =
@@ -228,6 +243,11 @@ export function SuggestedEventsTable() {
 			onSuccess: async () => {
 				await utils.suggestedEvents.getSuggestedEvents.invalidate();
 				toast.success("Rejected selected events!");
+			},
+			onError: (error) => {
+				toast.error("Error rejecting suggested events", {
+					description: error.message,
+				});
 			},
 		});
 
