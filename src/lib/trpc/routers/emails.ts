@@ -1,5 +1,5 @@
 import { db } from "@/lib/db/index";
-import { emails } from "@/lib/db/schema/emails";
+import { emails, selectEmailSchema } from "@/lib/db/schema/emails";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "../init";
@@ -25,7 +25,7 @@ export const emailsRouter = createTRPCRouter({
 		}),
 	extractEventsFromEmailById: protectedProcedure
 		.input(z.object({ id: z.string() }))
-		.query(async ({ input: { id }, ctx: { user } }) => {
+		.mutation(async ({ input: { id }, ctx: { user } }) => {
 			const maybeEmail = await db.query.emails.findFirst({
 				where: and(eq(emails.id, id), eq(emails.userId, user.id)),
 			});
@@ -36,6 +36,18 @@ export const emailsRouter = createTRPCRouter({
 				});
 			}
 			const extractedEvents = await extractEventsFromEmail(maybeEmail);
+			if (extractedEvents.length > 0) {
+				await db
+					.insert(suggestedEvents)
+					.values(extractedEvents)
+					.onConflictDoNothing();
+			}
+			return extractedEvents;
+		}),
+	extractEventsFromEmail: protectedProcedure
+		.input(selectEmailSchema)
+		.mutation(async ({ input: email, ctx: { user } }) => {
+			const extractedEvents = await extractEventsFromEmail(email);
 			if (extractedEvents.length > 0) {
 				await db
 					.insert(suggestedEvents)

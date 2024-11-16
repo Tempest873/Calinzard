@@ -8,6 +8,7 @@ import {
 	timestamp,
 	varchar,
 } from "drizzle-orm/pg-core";
+import { createSelectSchema } from "drizzle-zod";
 
 export const emails = pgTable("emails", {
 	id: varchar("id", { length: 191 })
@@ -23,6 +24,8 @@ export const emails = pgTable("emails", {
 	createdAt: timestamp("created_at").notNull().default(sql`now()`),
 	updatedAt: timestamp("updated_at").notNull().default(sql`now()`),
 });
+
+export const selectEmailSchema = createSelectSchema(emails);
 
 export type NewEmail = typeof emails.$inferInsert;
 
