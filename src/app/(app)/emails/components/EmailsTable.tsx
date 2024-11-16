@@ -85,12 +85,10 @@ const columns: ColumnDef<Email>[] = [
 				<ArrowUpDown className="ml-2 h-4 w-4" />
 			</Button>
 		),
-		cell: ({ row }) => <div>{row.getValue("subject")}</div>,
 	},
 	{
 		accessorKey: "sender",
 		header: "From",
-		cell: ({ row }) => <div>{row.getValue("sender")}</div>,
 	},
 	{
 		accessorKey: "receivedAt",

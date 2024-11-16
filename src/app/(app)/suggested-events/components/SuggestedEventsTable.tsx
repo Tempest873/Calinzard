@@ -85,7 +85,6 @@ export const columns: ColumnDef<SuggestedEvent>[] = [
 				<ArrowUpDown className="ml-2 h-4 w-4" />
 			</Button>
 		),
-		cell: ({ row }) => <div>{row.getValue("title")}</div>,
 	},
 	{
 		accessorKey: "startTime",
@@ -104,7 +103,6 @@ export const columns: ColumnDef<SuggestedEvent>[] = [
 	{
 		accessorKey: "location",
 		header: "Location",
-		cell: ({ row }) => <div>{row.getValue("location")}</div>,
 	},
 	{
 		id: "actions",
