@@ -125,10 +125,11 @@ function formatEmailJSON(email: gmail_v1.Schema$Message): NewEmailParams {
 	const { rawContent, links } = getContentAndURL(email);
 
 	return {
+		...email,
+		internalDate: new Date(Number(email.internalDate)).toISOString(),
 		subject: getHeader("Subject"),
 		content: rawContent,
 		sender: getHeader("From"),
-		receivedAt: new Date(Number(email.internalDate)).toISOString(),
 		links: JSON.stringify(links),
 	};
 }
