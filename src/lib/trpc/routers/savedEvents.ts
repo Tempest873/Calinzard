@@ -88,18 +88,16 @@ async function addEventsToCalendar({
 	oauth2Client.setCredentials({ access_token: userToken });
 
 	const calendar = google.calendar({ version: "v3", auth: oauth2Client });
+	if (!events.length) return [];
 
 	const createdEventsPromises = events.map(async (e) => {
+		if (!e.startTime || !e.endTime) return;
 		const event = {
 			summary: e.title,
 			location: e.location,
 			description: e.description,
-			start: { dateTime: e.start.toISOString() },
-			end: {
-				dateTime: (
-					e.end ?? new Date(e.start.getTime() + 60 * 60 * 1000)
-				).toISOString(),
-			},
+			start: { dateTime: e.startTime.toISOString() },
+			end: { dateTime: e.endTime.toISOString() },
 			status: "tentative",
 			attendees: [{ email: "bmw02002turbo@gmail.com", self: true }],
 		};
