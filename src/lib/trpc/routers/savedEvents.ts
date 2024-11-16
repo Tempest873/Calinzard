@@ -18,7 +18,7 @@ export const savedEventsRouter = createTRPCRouter({
 			const filteredSavedEvents = await db
 				.select()
 				.from(savedEvents)
-				.where(inArray(suggestedEvents.status, withStatuses));
+				.where(inArray(savedEvents.status, withStatuses));
 			return filteredSavedEvents;
 		}),
 	getSavedEventById: protectedProcedure
