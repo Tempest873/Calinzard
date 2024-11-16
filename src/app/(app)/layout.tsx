@@ -1,28 +1,7 @@
-import { Logo } from "@/components/Logo";
-import {
-	Sidebar,
-	SidebarContent,
-	SidebarGroup,
-	SidebarGroupContent,
-	SidebarGroupLabel,
-	SidebarMenu,
-	SidebarMenuButton,
-	SidebarMenuItem,
-} from "@/components/ui/sidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { getCurrentSession } from "@/lib/auth";
 import { TRPCProvider } from "@/lib/trpc/client";
-import {
-	BookmarkIcon,
-	CalendarIcon,
-	CogIcon,
-	HomeIcon,
-	MailIcon,
-	RocketIcon,
-	UserIcon,
-} from "lucide-react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 export default async function AppLayout({
@@ -30,8 +9,8 @@ export default async function AppLayout({
 }: {
 	children: React.ReactNode;
 }) {
-	const { session } = await getCurrentSession();
-	if (!session) redirect("/sign-in");
+	const { session, user } = await getCurrentSession();
+	if (!session || !user) redirect("/sign-in");
 	return (
 		<main>
 			<TRPCProvider>
@@ -48,7 +27,7 @@ export default async function AppLayout({
 						</nav>
 					</header> */}
 					<SidebarProvider>
-						<AppSidebar />
+						<AppSidebar user={user} />
 						<main>
 							<SidebarTrigger />
 							{children}
@@ -59,69 +38,5 @@ export default async function AppLayout({
 
 			<Toaster richColors />
 		</main>
-	);
-}
-
-const items = [
-	{
-		title: "Home",
-		url: "/dashboard",
-		icon: HomeIcon,
-	},
-	{
-		title: "Launch",
-		url: "/launch",
-		icon: RocketIcon,
-	},
-	{
-		title: "Emails",
-		url: "/emails",
-		icon: MailIcon,
-	},
-	{
-		title: "Suggested Events",
-		url: "/suggested-events",
-		icon: CalendarIcon,
-	},
-	{
-		title: "Saved Events",
-		url: "/saved-events",
-		icon: BookmarkIcon,
-	},
-	{
-		title: "Account",
-		url: "/account",
-		icon: UserIcon,
-	},
-	{
-		title: "Settings",
-		url: "/settings",
-		icon: CogIcon,
-	},
-];
-
-export function AppSidebar() {
-	return (
-		<Sidebar>
-			<SidebarContent>
-				<SidebarGroup>
-					<SidebarGroupLabel>Application</SidebarGroupLabel>
-					<SidebarGroupContent>
-						<SidebarMenu>
-							{items.map((item) => (
-								<SidebarMenuItem key={item.title}>
-									<SidebarMenuButton asChild>
-										<a href={item.url}>
-											<item.icon />
-											<span>{item.title}</span>
-										</a>
-									</SidebarMenuButton>
-								</SidebarMenuItem>
-							))}
-						</SidebarMenu>
-					</SidebarGroupContent>
-				</SidebarGroup>
-			</SidebarContent>
-		</Sidebar>
 	);
 }
