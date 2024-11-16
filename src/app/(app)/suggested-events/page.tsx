@@ -1,6 +1,11 @@
+import { trpc } from "@/lib/trpc/server";
 import { SuggestedEventsTable } from "./components/SuggestedEventsTable";
 
 export default function SuggestedEvents() {
+	void trpc.suggestedEvents.getSuggestedEvents.prefetch({
+		withStatuses: ["unprocessed"],
+	});
+
 	return (
 		<div className="flex min-h-screen flex-col">
 			<main className="flex-1">

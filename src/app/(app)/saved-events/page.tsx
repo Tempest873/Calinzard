@@ -2,7 +2,9 @@ import { HydrateClient, trpc } from "@/lib/trpc/server";
 import { SavedEventsTable } from "./components/SavedEventsTable";
 
 export default async function SavedEvents() {
-	void trpc.savedEvents.getSavedEvents.prefetch();
+	void trpc.savedEvents.getSavedEvents.prefetch({
+		withStatuses: ["unprocessed"],
+	});
 
 	return (
 		<HydrateClient>

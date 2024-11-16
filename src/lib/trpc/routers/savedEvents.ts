@@ -8,44 +8,19 @@ import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "../init";
 
 export const savedEventsRouter = createTRPCRouter({
-	getSavedEvents: protectedProcedure.query(async ({ ctx: { user } }) => {
-		const rows = await db
-			.select({ savedEvent: savedEvents, suggestedEvent: suggestedEvents })
-			.from(savedEvents)
-			.leftJoin(
-				suggestedEvents,
-				eq(savedEvents.suggestedEventId, suggestedEvents.id),
-			)
-			.where(eq(savedEvents.userId, user.id));
-		const s = rows.map((r) => ({
-			...r.savedEvent,
-			suggestedEvent: r.suggestedEvent,
-		}));
-		return { savedEvents: s };
-	}),
-	getUnprocessedSavedEvents: protectedProcedure.query(
-		async ({ ctx: { user } }) => {
-			const rows = await db
-				.select({ savedEvent: savedEvents, suggestedEvent: suggestedEvents })
+	getSavedEvents: protectedProcedure
+		.input(
+			z.object({
+				withStatuses: z.array(z.enum(["unprocessed", "approved", "rejected"])),
+			}),
+		)
+		.query(async ({ input: { withStatuses } }) => {
+			const filteredSavedEvents = await db
+				.select()
 				.from(savedEvents)
-				.leftJoin(
-					suggestedEvents,
-					eq(savedEvents.suggestedEventId, suggestedEvents.id),
-				)
-				.where(
-					and(
-						eq(savedEvents.status, "unprocessed"),
-						eq(savedEvents.userId, user.id),
-					),
-				);
-
-			const s = rows.map((r) => ({
-				...r.savedEvent,
-				suggestedEvent: r.suggestedEvent,
-			}));
-			return { unprocessedSavedEvents: s };
-		},
-	),
+				.where(inArray(suggestedEvents.status, withStatuses));
+			return filteredSavedEvents;
+		}),
 	getSavedEventById: protectedProcedure
 		.input(z.object({ id: z.string() }))
 		.query(async ({ input: { id: savedEventId }, ctx: { user } }) => {

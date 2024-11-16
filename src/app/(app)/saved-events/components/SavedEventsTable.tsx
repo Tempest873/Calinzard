@@ -171,10 +171,10 @@ export const columns = [
 
 export function SavedEventsTable() {
 	const { data: savedEvents, isPending } =
-		trpc.savedEvents.getSavedEvents.useQuery();
+		trpc.savedEvents.getSavedEvents.useQuery({
+			withStatuses: ["unprocessed"],
+		});
 
-	const { data, isLoading } =
-		trpc.savedEvents.getUnprocessedSavedEvents.useQuery();
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
@@ -191,7 +191,7 @@ export function SavedEventsTable() {
 		});
 
 	const table = useReactTable({
-		data: data?.unprocessedSavedEvents ?? [],
+		data: savedEvents ?? [],
 		columns,
 		onSortingChange: setSorting,
 		onColumnFiltersChange: setColumnFilters,
