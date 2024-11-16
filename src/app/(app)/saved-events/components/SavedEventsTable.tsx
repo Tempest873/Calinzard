@@ -118,6 +118,11 @@ export const columns = [
 						await utils.savedEvents.getSavedEvents.invalidate();
 						toast.success("Exported Event!");
 					},
+					onError: (error) => {
+						toast.error("Error exporting event", {
+							description: error.message,
+						});
+					},
 				});
 
 			return (
@@ -187,6 +192,11 @@ export function SavedEventsTable() {
 			onSuccess: async () => {
 				await utils.savedEvents.getSavedEvents.invalidate();
 				toast.success("Exported selected events!");
+			},
+			onError: (error) => {
+				toast.error("Error exporting selected events", {
+					description: error.message,
+				});
 			},
 		});
 
