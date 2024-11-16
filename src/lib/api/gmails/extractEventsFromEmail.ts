@@ -21,7 +21,7 @@ export async function extractEventsFromEmail(email: NewEmail) {
 
 	const { content, ...metadata } = email;
 	const truncatedContent = truncateContent(content, MODEL_CHAR_LIMIT);
-	const plaintext_prompt = `
+	const plaintextPrompt = `
 You will be given an email with metadata and content. Your task is to read the content and identify any events or meetings mentioned, then extract information about these events. Do not attempt to calculate dates or times. Instead, include relevant excerpts from the original text for dates and times. These will be processed by an external library.
 
 Here is the email metadata:
@@ -57,13 +57,13 @@ Follow these steps:
 6. Present your findings in the following format:
 
 <event>
-name: [Event name or "N/A"]
-sender_org: [Organization or person's name or "N/A"]
+title: [Event name or "N/A"]
+senderOrg: [Organization or person's name or "N/A"]
 location: [Location or "N/A"]
-start_time: [Relevant excerpt for start time or "N/A"]
-end_time: [Relevant excerpt for end time or "N/A"]
+startTime: [Relevant excerpt for start time or "N/A"]
+endTime: [Relevant excerpt for end time or "N/A"]
 description: [Description of the event with relevant details or "N/A"]
-registration_link: [Registration link or null if not mentioned]
+registrationLink: [Registration link or null if not mentioned]
 </event>
 
 If multiple events are mentioned, provide information for each event in separate <event> tags.
@@ -71,13 +71,13 @@ If multiple events are mentioned, provide information for each event in separate
 Remember, if there are no events mentioned in the email, your output should be:
 
 <event>
-name: "N/A"
-sender_org: "N/A"
+title: "N/A"
+senderOrg: "N/A"
 location: "N/A"
-start_time: "N/A"
-end_time: "N/A"
+startTime: "N/A"
+endTime: "N/A"
 description: "N/A"
-registration_link: null
+registrationLink: null
 </event>
 
 Ensure that your output strictly follows the format specified above, as it will be parsed programmatically.
@@ -87,24 +87,24 @@ Ensure that your output strictly follows the format specified above, as it will 
 		model: groq("llama-3.1-8b-instant"),
 		output: "array",
 		schema: z.object({
-			name: z.string(),
-			sender_org: z.string(),
+			title: z.string(),
+			senderOrg: z.string(),
 			location: z.string(),
-			start_time: z.string(),
-			end_time: z.string(),
+			startTime: z.string(),
+			endTime: z.string(),
 			description: z.string(),
-			registration_link: z.string().url().nullable(),
+			registrationLink: z.string().url().nullable(),
 		}),
-		prompt: plaintext_prompt,
+		prompt: plaintextPrompt,
 	});
 
-	const events = object
-		.map((event): NewSuggestedEvent & { start: Date | null } => ({
+	const events = object.map(
+		(event): NewSuggestedEvent => ({
 			...event,
-			title: event.name,
-			start: event.start_time !== "N/A" ? parseDate(event.start_time) : null,
-			end: event.end_time !== "N/A" ? parseDate(event.end_time) : null,
-		}))
-		.filter((event): event is NewSuggestedEvent => event.start !== null);
+			title: event.title,
+			startTime: event.startTime !== "N/A" ? parseDate(event.startTime) : null,
+			endTime: event.endTime !== "N/A" ? parseDate(event.endTime) : null,
+		}),
+	);
 	return events;
 }
