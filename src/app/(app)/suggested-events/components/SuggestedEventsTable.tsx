@@ -201,9 +201,10 @@ export const columns: ColumnDef<SuggestedEvent>[] = [
 	},
 ];
 
-export function DataTableDemo() {
-	const { data: pendingSuggestedEvents, isLoading } =
+export function SuggestedEventsTable() {
+	const { data: pendingSuggestedEvents, isPending } =
 		trpc.suggestedEvents.getPendingSuggestedEvents.useQuery();
+
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
@@ -238,12 +239,7 @@ export function DataTableDemo() {
 		getFilteredRowModel: getFilteredRowModel(),
 		onColumnVisibilityChange: setColumnVisibility,
 		onRowSelectionChange: setRowSelection,
-		state: {
-			sorting,
-			columnFilters,
-			columnVisibility,
-			rowSelection,
-		},
+		state: { sorting, columnFilters, columnVisibility, rowSelection },
 		getRowId: (row) => row.id,
 	});
 

@@ -1,4 +1,4 @@
-import { DataTableDemo } from "./components/DataTable";
+import { SuggestedEventsTable } from "./components/SuggestedEventsTable";
 
 export default function SuggestedEvents() {
 	return (
@@ -9,7 +9,7 @@ export default function SuggestedEvents() {
 						<h1 className="mb-6 font-bold text-3xl tracking-tighter sm:text-4xl">
 							Suggested Events
 						</h1>
-						<DataTableDemo />
+						<SuggestedEventsTable />
 					</div>
 				</section>
 			</main>
