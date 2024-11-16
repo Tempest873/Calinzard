@@ -7,12 +7,12 @@ import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "../init";
 
 export const suggestedEventsRouter = createTRPCRouter({
-	getPendingSuggestedEvents: protectedProcedure.query(async () => {
-		const pendingSuggestedEvents = await db
+	getUnprocessedSuggestedEvents: protectedProcedure.query(async () => {
+		const UnprocessedSavedEvents = await db
 			.select()
 			.from(suggestedEvents)
 			.where(eq(suggestedEvents.status, "unprocessed"));
-		return pendingSuggestedEvents;
+		return UnprocessedSavedEvents;
 	}),
 	acceptSuggestedEvent: protectedProcedure
 		.input(z.object({ id: z.string() }))

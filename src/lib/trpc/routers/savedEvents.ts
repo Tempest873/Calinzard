@@ -23,27 +23,29 @@ export const savedEventsRouter = createTRPCRouter({
 		}));
 		return { savedEvents: s };
 	}),
-	getPendingSavedEvents: protectedProcedure.query(async ({ ctx: { user } }) => {
-		const rows = await db
-			.select({ savedEvent: savedEvents, suggestedEvent: suggestedEvents })
-			.from(savedEvents)
-			.leftJoin(
-				suggestedEvents,
-				eq(savedEvents.suggestedEventId, suggestedEvents.id),
-			)
-			.where(
-				and(
-					eq(savedEvents.status, "unprocessed"),
-					eq(savedEvents.userId, user.id),
-				),
-			);
+	getUnprocessedSavedEvents: protectedProcedure.query(
+		async ({ ctx: { user } }) => {
+			const rows = await db
+				.select({ savedEvent: savedEvents, suggestedEvent: suggestedEvents })
+				.from(savedEvents)
+				.leftJoin(
+					suggestedEvents,
+					eq(savedEvents.suggestedEventId, suggestedEvents.id),
+				)
+				.where(
+					and(
+						eq(savedEvents.status, "unprocessed"),
+						eq(savedEvents.userId, user.id),
+					),
+				);
 
-		const s = rows.map((r) => ({
-			...r.savedEvent,
-			suggestedEvent: r.suggestedEvent,
-		}));
-		return { pendingSavedEvents: s };
-	}),
+			const s = rows.map((r) => ({
+				...r.savedEvent,
+				suggestedEvent: r.suggestedEvent,
+			}));
+			return { UnprocessedSavedEvents: s };
+		},
+	),
 	getSavedEventById: protectedProcedure
 		.input(z.object({ id: z.string() }))
 		.query(async ({ input: { id: savedEventId }, ctx: { user } }) => {

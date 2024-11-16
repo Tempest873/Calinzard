@@ -107,7 +107,7 @@ export const columns: ColumnDef<SavedEvent>[] = [
 			const { mutate: exportSavedEvent, isPending: isExporting } =
 				trpc.savedEvents.exportSavedEvent.useMutation({
 					onSuccess: async (data) => {
-						await utils.savedEvents.getPendingSavedEvents.invalidate();
+						await utils.savedEvents.getUnprocessedSavedEvents.invalidate();
 						toast.success("Exported Event!");
 					},
 				});
@@ -143,10 +143,11 @@ export const columns: ColumnDef<SavedEvent>[] = [
 ];
 
 export function DataTableDemo() {
-	const { data: savedEvents, isPending: isPendingSavedEvents } =
+	const { data: savedEvents, isPending: isUnprocessedSavedEvents } =
 		trpc.savedEvents.getSavedEvents.useQuery();
 
-	const { data, isLoading } = trpc.savedEvents.getPendingSavedEvents.useQuery();
+	const { data, isLoading } =
+		trpc.savedEvents.getUnprocessedSavedEvents.useQuery();
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
@@ -162,7 +163,7 @@ export function DataTableDemo() {
 		});
 
 	const table = useReactTable({
-		data: data?.pendingSavedEvents ?? [],
+		data: data?.UnprocessedSavedEvents ?? [],
 		columns,
 		onSortingChange: setSorting,
 		onColumnFiltersChange: setColumnFilters,
