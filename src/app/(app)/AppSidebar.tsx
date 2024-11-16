@@ -41,6 +41,7 @@ import {
 	CreditCard,
 	LogOut,
 } from "lucide-react";
+import { redirect } from "next/navigation";
 
 const items = [
 	{
@@ -81,7 +82,11 @@ const items = [
 ];
 
 export function AppSidebar({ user }: { user: User }) {
-	const { mutate: signOut, isPending } = trpc.auth.signOut.useMutation();
+	const { mutate: signOut, isPending } = trpc.auth.signOut.useMutation({
+		onSuccess: () => {
+			redirect("/sign-in");
+		},
+	});
 	return (
 		<Sidebar>
 			<SidebarContent>
