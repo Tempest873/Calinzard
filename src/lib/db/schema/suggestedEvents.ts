@@ -8,7 +8,7 @@ export const suggestedEvents = pgTable("suggested_events", {
 		.$defaultFn(() => nanoid()),
 	title: text().notNull(),
 	description: text().notNull(),
-	startTime: timestamp("start_time").notNull(),
+	startTime: timestamp("start_time"),
 	endTime: timestamp("end_time"),
 	location: text(),
 	registrationLink: text("registration_link"),
