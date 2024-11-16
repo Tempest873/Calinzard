@@ -5,78 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1730958724892,
-      "tag": "0000_narrow_lucky_pierre",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1730958826068,
-      "tag": "0001_yielding_hex",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1730958846020,
-      "tag": "0002_naive_squadron_sinister",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1730959197274,
-      "tag": "0003_old_hulk",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1730960276245,
-      "tag": "0004_outstanding_enchantress",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1730961071091,
-      "tag": "0005_amused_shockwave",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1731533829866,
-      "tag": "0006_jittery_infant_terrible",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1731786726312,
-      "tag": "0007_silly_dormammu",
-      "breakpoints": true
-    },
-    {
-      "idx": 8,
-      "version": "7",
-      "when": 1731787443153,
-      "tag": "0008_sour_stark_industries",
-      "breakpoints": true
-    },
-    {
-      "idx": 9,
-      "version": "7",
-      "when": 1731787582553,
-      "tag": "0009_tired_ted_forrester",
-      "breakpoints": true
-    },
-    {
-      "idx": 10,
-      "version": "7",
-      "when": 1731788848038,
-      "tag": "0010_solid_blacklash",
+      "when": 1731791863128,
+      "tag": "0000_rich_wong",
       "breakpoints": true
     }
   ]

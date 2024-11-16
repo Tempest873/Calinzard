@@ -1,1 +1,0 @@
-ALTER TABLE "suggested_events" ALTER COLUMN "start_time" DROP NOT NULL;
