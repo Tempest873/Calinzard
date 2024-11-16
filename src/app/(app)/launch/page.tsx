@@ -29,10 +29,10 @@ export default function LandingPage() {
 	const [date, setDate] = useState<Date>();
 	const router = useRouter();
 	const { mutate: launchEmails, isPending: isLaunchingEmails } =
-		trpc.gmails.processGmailsAfterDate.useMutation({
+		trpc.gmails.insertGmailsAfterDateIntoDatabase.useMutation({
 			onSuccess: (res) => {
-				toast.success(`Processed ${res.emails.length} emails!`, {
-					description: `${res.events.length} events extracted!`,
+				toast.success(`Processed ${res.insertedEmails.length} emails!`, {
+					description: `${res.insertedEmails.length} events moved to processing queue!`,
 					action: {
 						label: "View Suggested Events",
 						onClick: () => {
