@@ -44,6 +44,7 @@ import {
 	ArrowUpDown,
 	CheckIcon,
 	ChevronDown,
+	Link,
 	Loader2,
 	MoreHorizontal,
 } from "lucide-react";
@@ -116,9 +117,16 @@ export const columns = [
 				trpc.savedEvents.exportSavedEvent.useMutation({
 					onSuccess: async (data) => {
 						await utils.savedEvents.getSavedEvents.invalidate();
-						toast.success("Exported Event!", {
-							description: `Event created at ${data.htmlLink}`,
-						});
+						toast.success(
+							<div className="flex flex-col gap-2">
+								<span>Exported Event!</span>
+								<Button variant="link" asChild>
+									<a href={data.htmlLink} className="text-sm" target="_blank">
+										View in Calendar
+									</a>
+								</Button>
+							</div>,
+						);
 					},
 					onError: (error) => {
 						toast.error("Error exporting event", {
@@ -193,9 +201,20 @@ export function SavedEventsTable() {
 		trpc.savedEvents.bulkExportSavedEvents.useMutation({
 			onSuccess: async (data) => {
 				await utils.savedEvents.getSavedEvents.invalidate();
-				toast.success("Exported selected events!", {
-					description: `Events created at ${data.htmlLinks.join(", ")}`,
-				});
+				toast.success(
+					<div className="flex flex-col gap-2">
+						<span>Exported selected events!</span>
+						<div className="flex flex-col gap-1">
+							{data.htmlLinks.map((link, index) => (
+								<Button variant="link" key={index} asChild className="text-sm">
+									<a href={link} target="_blank" rel="noreferrer">
+										View Event {index + 1} in Calendar
+									</a>
+								</Button>
+							))}
+						</div>
+					</div>,
+				);
 			},
 			onError: (error) => {
 				toast.error("Error exporting selected events", {
