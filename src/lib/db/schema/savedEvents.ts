@@ -26,9 +26,9 @@ export const savedEvents = pgTable("saved_events", {
 		.notNull(),
 	userId: integer("user_id").notNull(),
 
-	status: text("status", { enum: ["pending", "approved", "rejected"] })
+	status: text("status", { enum: ["unprocessed", "approved", "rejected"] })
 		.notNull()
-		.default("pending"),
+		.default("unprocessed"),
 
 	createdAt: timestamp("created_at").notNull().default(sql`now()`),
 	updatedAt: timestamp("updated_at").notNull().default(sql`now()`),

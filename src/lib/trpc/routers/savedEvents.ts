@@ -32,7 +32,10 @@ export const savedEventsRouter = createTRPCRouter({
 				eq(savedEvents.suggestedEventId, suggestedEvents.id),
 			)
 			.where(
-				and(eq(savedEvents.status, "pending"), eq(savedEvents.userId, user.id)),
+				and(
+					eq(savedEvents.status, "unprocessed"),
+					eq(savedEvents.userId, user.id),
+				),
 			);
 
 		const s = rows.map((r) => ({
@@ -74,7 +77,7 @@ export const savedEventsRouter = createTRPCRouter({
 				});
 			await db
 				.update(savedEvents)
-				.set({ status: "pending" })
+				.set({ status: "unprocessed" })
 				.where(eq(savedEvents.id, id));
 			await addEventsToCalendar({
 				userToken: session.googleAccessToken,
@@ -90,7 +93,7 @@ export const savedEventsRouter = createTRPCRouter({
 			});
 			await db
 				.update(savedEvents)
-				.set({ status: "pending" })
+				.set({ status: "unprocessed" })
 				.where(inArray(savedEvents.id, ids));
 			await addEventsToCalendar({
 				userToken: session.googleAccessToken,

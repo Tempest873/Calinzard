@@ -11,7 +11,7 @@ export const suggestedEventsRouter = createTRPCRouter({
 		const pendingSuggestedEvents = await db
 			.select()
 			.from(suggestedEvents)
-			.where(eq(suggestedEvents.status, "pending"));
+			.where(eq(suggestedEvents.status, "unprocessed"));
 		return pendingSuggestedEvents;
 	}),
 	acceptSuggestedEvent: protectedProcedure

@@ -14,9 +14,9 @@ export const suggestedEvents = pgTable("suggested_events", {
 	registrationLink: text("registration_link"),
 	associatedOrganization: text("associated_organization"),
 
-	status: text({ enum: ["pending", "approved", "rejected"] })
+	status: text({ enum: ["unprocessed", "approved", "rejected"] })
 		.notNull()
-		.default("pending"),
+		.default("unprocessed"),
 
 	createdAt: timestamp("created_at").notNull().default(sql`now()`),
 	updatedAt: timestamp("updated_at").notNull().default(sql`now()`),
