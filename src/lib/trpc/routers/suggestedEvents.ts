@@ -8,11 +8,11 @@ import { createTRPCRouter, protectedProcedure } from "../init";
 
 export const suggestedEventsRouter = createTRPCRouter({
 	getPendingSuggestedEvents: protectedProcedure.query(async () => {
-		const rows = await db
+		const pendingSuggestedEvents = await db
 			.select()
 			.from(suggestedEvents)
 			.where(eq(suggestedEvents.status, "pending"));
-		return { pendingSuggestedEvents: rows };
+		return pendingSuggestedEvents;
 	}),
 	acceptSuggestedEvent: protectedProcedure
 		.input(z.object({ id: z.string() }))

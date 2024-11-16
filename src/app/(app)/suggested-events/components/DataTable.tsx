@@ -202,7 +202,7 @@ export const columns: ColumnDef<SuggestedEvent>[] = [
 ];
 
 export function DataTableDemo() {
-	const { data, isLoading } =
+	const { data: pendingSuggestedEvents, isLoading } =
 		trpc.suggestedEvents.getPendingSuggestedEvents.useQuery();
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -228,7 +228,7 @@ export function DataTableDemo() {
 		});
 
 	const table = useReactTable({
-		data: data?.pendingSuggestedEvents ?? [],
+		data: pendingSuggestedEvents ?? [],
 		columns,
 		onSortingChange: setSorting,
 		onColumnFiltersChange: setColumnFilters,
