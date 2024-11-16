@@ -114,13 +114,18 @@ export const columns = [
 
 			const { mutate: exportSavedEvent, isPending: isExporting } =
 				trpc.savedEvents.exportSavedEvent.useMutation({
-					onSuccess: async (data) => {
+					onSuccess: async ({ htmlLink }) => {
 						await utils.savedEvents.getSavedEvents.invalidate();
 						toast.success(
 							<div className="flex flex-col gap-2">
-								<span>Exported Event!</span>
-								<Button variant="link" asChild>
-									<a href={data.htmlLink} className="text-sm" target="_blank">
+								<span>Exported event!</span>
+								<Button variant="linkHover1" asChild>
+									<a
+										href={htmlLink}
+										className="text-sm"
+										target="_blank"
+										rel="noreferrer"
+									>
 										View in Calendar
 									</a>
 								</Button>
@@ -198,14 +203,19 @@ export function SavedEventsTable() {
 
 	const { mutate: bulkExportSavedEvents, isPending: isExportingBulk } =
 		trpc.savedEvents.bulkExportSavedEvents.useMutation({
-			onSuccess: async (data) => {
+			onSuccess: async ({ htmlLinks }) => {
 				await utils.savedEvents.getSavedEvents.invalidate();
 				toast.success(
 					<div className="flex flex-col gap-2">
 						<span>Exported selected events!</span>
 						<div className="flex flex-col gap-1">
-							{data.htmlLinks.map((link, index) => (
-								<Button variant="link" key={index} asChild className="text-sm">
+							{htmlLinks.map((link, index) => (
+								<Button
+									variant="linkHover1"
+									key={index}
+									asChild
+									className="text-sm"
+								>
 									<a href={link} target="_blank" rel="noreferrer">
 										View Event {index + 1} in Calendar
 									</a>

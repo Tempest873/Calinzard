@@ -56,7 +56,7 @@ export const savedEventsRouter = createTRPCRouter({
 				.update(savedEvents)
 				.set({ status: "unprocessed" })
 				.where(eq(savedEvents.id, id));
-			const htmlLink = await addEventsToCalendar({
+			const [htmlLink] = await addEventsToCalendar({
 				userToken: session.googleAccessToken,
 				events: [matchingSavedEvent],
 			});
