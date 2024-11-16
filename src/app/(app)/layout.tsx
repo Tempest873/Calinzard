@@ -12,32 +12,23 @@ export default async function AppLayout({
 }) {
 	const { session, user } = await getCurrentSession();
 	if (!session || !user) redirect("/sign-in");
+
 	return (
-		<main>
-			<TRPCProvider>
-				<div className="flex h-screen flex-col">
-					{/* <header className="sticky top-0 z-50 flex min-h-14 w-full items-center border-border/40 bg-background/95 px-4 shadow backdrop-blur supports-[backdrop-filter]:bg-background/60 lg:px-6">
-						<Logo />
-						<nav className="ml-auto flex gap-4 sm:gap-6">
-							<Link
-								className="font-medium text-sm underline-offset-4 hover:underline"
-								href="/sign-in"
-							>
-								Sign In
-							</Link>
-						</nav>
-					</header> */}
-					<SidebarProvider>
-						<AppSidebar user={user} />
-						<main>
+		<TRPCProvider>
+			<div className="flex min-h-screen bg-background">
+				<SidebarProvider>
+					<AppSidebar user={user} />
+					<div className="flex min-h-screen flex-1 flex-col">
+						<div className="flex h-16 items-center border-b px-4 lg:px-6">
 							<SidebarTrigger />
+						</div>
+						<main className="container mx-auto flex-1 px-4 py-6 lg:px-8">
 							{children}
 						</main>
-					</SidebarProvider>
-				</div>
-			</TRPCProvider>
-
+					</div>
+				</SidebarProvider>
+			</div>
 			<Toaster richColors />
-		</main>
+		</TRPCProvider>
 	);
 }
