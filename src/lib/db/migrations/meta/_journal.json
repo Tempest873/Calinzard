@@ -15,6 +15,13 @@
       "when": 1731794063539,
       "tag": "0001_ancient_rocket_raccoon",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1731794121857,
+      "tag": "0002_cooing_true_believers",
+      "breakpoints": true
     }
   ]
 }
