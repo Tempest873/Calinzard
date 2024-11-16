@@ -190,6 +190,11 @@ export function EmailsTable() {
 					`Extracted ${totalEvents} events from ${results.length} emails!`,
 				);
 			},
+			onError: (error) => {
+				toast.error("Failed to process some emails", {
+					description: error.message,
+				});
+			},
 		});
 
 	const [sorting, setSorting] = useState<SortingState>([]);
