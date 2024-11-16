@@ -1,0 +1,1 @@
+ALTER TABLE "saved_events" ALTER COLUMN "start_time" DROP NOT NULL;

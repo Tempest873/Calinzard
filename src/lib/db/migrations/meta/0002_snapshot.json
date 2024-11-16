@@ -1,6 +1,6 @@
 {
-  "id": "f6be6504-8f0f-4514-a4d1-8572e0dd1c03",
-  "prevId": "7b1d8053-8b2d-48e2-94ef-c00963dcfc3a",
+  "id": "d3ae4fca-5e84-4ae3-95a5-d5bc451edad3",
+  "prevId": "f4de85d8-2b13-41a9-adb3-87a8fcfee6e2",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -43,12 +43,6 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true
-        },
-        "googleIdToken": {
-          "name": "googleIdToken",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
         }
       },
       "indexes": {},
@@ -89,12 +83,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "hashedPassword": {
-          "name": "hashedPassword",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "name": {
           "name": "name",
           "type": "text",
@@ -103,7 +91,7 @@
         },
         "googleId": {
           "name": "googleId",
-          "type": "integer",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         }
@@ -163,17 +151,11 @@
           "name": "received_at",
           "type": "timestamp",
           "primaryKey": false,
-          "notNull": true
-        },
-        "links": {
-          "name": "links",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "user_id": {
           "name": "user_id",
-          "type": "varchar(256)",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
@@ -222,14 +204,14 @@
           "primaryKey": false,
           "notNull": true
         },
-        "start": {
-          "name": "start",
+        "start_time": {
+          "name": "start_time",
           "type": "timestamp",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
-        "end": {
-          "name": "end",
+        "end_time": {
+          "name": "end_time",
           "type": "timestamp",
           "primaryKey": false,
           "notNull": false
@@ -257,7 +239,7 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "'pending'"
+          "default": "'unprocessed'"
         },
         "created_at": {
           "name": "created_at",
@@ -304,14 +286,14 @@
           "primaryKey": false,
           "notNull": true
         },
-        "start": {
-          "name": "start",
+        "start_time": {
+          "name": "start_time",
           "type": "timestamp",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
-        "end": {
-          "name": "end",
+        "end_time": {
+          "name": "end_time",
           "type": "timestamp",
           "primaryKey": false,
           "notNull": false
@@ -342,7 +324,7 @@
         },
         "user_id": {
           "name": "user_id",
-          "type": "varchar(256)",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
@@ -351,7 +333,7 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "'pending'"
+          "default": "'unprocessed'"
         },
         "created_at": {
           "name": "created_at",
@@ -408,7 +390,7 @@
         },
         "user_id": {
           "name": "user_id",
-          "type": "varchar(256)",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },

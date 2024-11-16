@@ -1,55 +1,26 @@
-import { getUserAuth } from "@/lib/auth/utils";
 import { db } from "@/lib/db/index";
-import {
-	type SavedEvent,
-	type SavedEventId,
-	insertSavedEventParams,
-	insertSavedEventSchema,
-	savedEventIdSchema,
-	savedEvents,
-	updateSavedEventParams,
-	updateSavedEventSchema,
-} from "@/lib/db/schema/savedEvents";
+import { type SavedEvent, savedEvents } from "@/lib/db/schema/savedEvents";
 import { suggestedEvents } from "@/lib/db/schema/suggestedEvents";
+import { TRPCError } from "@trpc/server";
 import { and, eq, inArray } from "drizzle-orm";
 import { google } from "googleapis";
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "../init";
 
 export const savedEventsRouter = createTRPCRouter({
-	getSavedEvents: protectedProcedure.query(async ({ ctx: { user } }) => {
-		const rows = await db
-			.select({ savedEvent: savedEvents, suggestedEvent: suggestedEvents })
-			.from(savedEvents)
-			.leftJoin(
-				suggestedEvents,
-				eq(savedEvents.suggestedEventId, suggestedEvents.id),
-			)
-			.where(eq(savedEvents.userId, user.id));
-		const s = rows.map((r) => ({
-			...r.savedEvent,
-			suggestedEvent: r.suggestedEvent,
-		}));
-		return { savedEvents: s };
-	}),
-	getPendingSavedEvents: protectedProcedure.query(async ({ ctx: { user } }) => {
-		const rows = await db
-			.select({ savedEvent: savedEvents, suggestedEvent: suggestedEvents })
-			.from(savedEvents)
-			.leftJoin(
-				suggestedEvents,
-				eq(savedEvents.suggestedEventId, suggestedEvents.id),
-			)
-			.where(
-				and(eq(savedEvents.status, "pending"), eq(savedEvents.userId, user.id)),
-			);
-
-		const s = rows.map((r) => ({
-			...r.savedEvent,
-			suggestedEvent: r.suggestedEvent,
-		}));
-		return { pendingSavedEvents: s };
-	}),
+	getSavedEvents: protectedProcedure
+		.input(
+			z.object({
+				withStatuses: z.array(z.enum(["unprocessed", "approved", "rejected"])),
+			}),
+		)
+		.query(async ({ input: { withStatuses } }) => {
+			const filteredSavedEvents = await db
+				.select()
+				.from(savedEvents)
+				.where(inArray(savedEvents.status, withStatuses));
+			return filteredSavedEvents;
+		}),
 	getSavedEventById: protectedProcedure
 		.input(z.object({ id: z.string() }))
 		.query(async ({ input: { id: savedEventId }, ctx: { user } }) => {
@@ -71,42 +42,43 @@ export const savedEventsRouter = createTRPCRouter({
 			return { savedEvent: s };
 		}),
 	exportSavedEvent: protectedProcedure
-		.input(savedEventIdSchema)
-		.mutation(async ({ input }) => {
-			return bulkExportSavedEvents([input.id]);
+		.input(z.object({ id: z.string() }))
+		.mutation(async ({ input: { id }, ctx: { session } }) => {
+			const matchingSavedEvent = await db.query.savedEvents.findFirst({
+				where: eq(savedEvents.id, id),
+			});
+			if (!matchingSavedEvent)
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: "Saved event not found",
+				});
+			await db
+				.update(savedEvents)
+				.set({ status: "unprocessed" })
+				.where(eq(savedEvents.id, id));
+			const htmlLink = await addEventsToCalendar({
+				userToken: session.googleAccessToken,
+				events: [matchingSavedEvent],
+			});
+			return { savedEvents: matchingSavedEvent, htmlLink };
 		}),
 	bulkExportSavedEvents: protectedProcedure
-		.input(z.object({ ids: z.array(savedEventIdSchema.shape.id) }))
-		.mutation(async ({ input: { ids } }) => {
-			return bulkExportSavedEvents(ids);
+		.input(z.object({ ids: z.array(z.string()) }))
+		.mutation(async ({ input: { ids }, ctx: { session } }) => {
+			const selectedSavedEvents = await db.query.savedEvents.findMany({
+				where: inArray(savedEvents.id, ids),
+			});
+			await db
+				.update(savedEvents)
+				.set({ status: "unprocessed" })
+				.where(inArray(savedEvents.id, ids));
+			const htmlLinks = await addEventsToCalendar({
+				userToken: session.googleAccessToken,
+				events: selectedSavedEvents,
+			});
+			return { savedEvents: selectedSavedEvents, htmlLinks };
 		}),
 });
-
-const bulkExportSavedEvents = async (ids: SavedEventId[]) => {
-	const { session } = await getUserAuth();
-	if (!session) {
-		throw { error: "No user session found" };
-	}
-	try {
-		const s = await db
-			.select()
-			.from(savedEvents)
-			.where(inArray(savedEvents.id, ids));
-		await db
-			.update(savedEvents)
-			.set({ status: "pending" })
-			.where(inArray(savedEvents.id, ids));
-		await addEventsToCalendar({
-			userToken: session.user.googleAccessToken,
-			events: s,
-		});
-		return { savedEvents: s };
-	} catch (err) {
-		const message = (err as Error).message ?? "Error, please try again";
-		console.error(message);
-		throw { error: message };
-	}
-};
 
 async function addEventsToCalendar({
 	userToken,
@@ -116,18 +88,16 @@ async function addEventsToCalendar({
 	oauth2Client.setCredentials({ access_token: userToken });
 
 	const calendar = google.calendar({ version: "v3", auth: oauth2Client });
+	if (!events.length) return [];
 
 	const createdEventsPromises = events.map(async (e) => {
+		if (!e.startTime || !e.endTime) return;
 		const event = {
 			summary: e.title,
 			location: e.location,
 			description: e.description,
-			start: { dateTime: e.start.toISOString() },
-			end: {
-				dateTime: (
-					e.end ?? new Date(e.start.getTime() + 60 * 60 * 1000)
-				).toISOString(),
-			},
+			start: { dateTime: e.startTime.toISOString() },
+			end: { dateTime: e.endTime.toISOString() },
 			status: "tentative",
 			attendees: [{ email: "bmw02002turbo@gmail.com", self: true }],
 		};
@@ -137,20 +107,22 @@ async function addEventsToCalendar({
 				calendarId: "primary",
 				requestBody: event,
 			});
-			const data = z
+			const { htmlLink } = z
 				.object({
 					htmlLink: z.string(),
 				})
 				.parse(res.data);
 
-			console.log("Potential event created:", data.htmlLink);
-			return data;
+			console.log("Potential event created:", htmlLink);
+			return htmlLink;
 		} catch (error) {
 			console.error("Error creating event:", error);
 			throw error;
 		}
 	});
 
-	const createdEvents = await Promise.all(createdEventsPromises);
+	const createdEvents = (await Promise.all(createdEventsPromises)).filter(
+		(e) => e !== undefined,
+	);
 	return createdEvents;
 }

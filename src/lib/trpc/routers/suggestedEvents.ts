@@ -1,62 +1,57 @@
-import { getUserAuth } from "@/lib/auth/utils";
 import { db } from "@/lib/db/index";
-import { type CompleteSavedEvent, savedEvents } from "@/lib/db/schema";
-import {
-	type SuggestedEventId,
-	suggestedEventIdSchema,
-	suggestedEvents,
-} from "@/lib/db/schema/suggestedEvents";
+import { savedEvents } from "@/lib/db/schema";
+import { suggestedEvents } from "@/lib/db/schema/suggestedEvents";
 import { nanoid } from "@/lib/utils";
 import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "../init";
 
 export const suggestedEventsRouter = createTRPCRouter({
-	getPendingSuggestedEvents: protectedProcedure.query(async () => {
-		const rows = await db
-			.select()
-			.from(suggestedEvents)
-			.where(eq(suggestedEvents.status, "pending"));
-		return { pendingSuggestedEvents: rows };
-	}),
+	getSuggestedEvents: protectedProcedure
+		.input(
+			z.object({
+				withStatuses: z.array(z.enum(["unprocessed", "approved", "rejected"])),
+			}),
+		)
+		.query(async ({ input: { withStatuses } }) => {
+			const filteredSuggestedEvents = await db
+				.select()
+				.from(suggestedEvents)
+				.where(inArray(suggestedEvents.status, withStatuses));
+			return filteredSuggestedEvents;
+		}),
 	acceptSuggestedEvent: protectedProcedure
 		.input(z.object({ id: z.string() }))
 		.mutation(async ({ input: { id: suggestedEventId }, ctx: { user } }) => {
-			try {
-				const result = await db.transaction(async (tx) => {
-					await tx
-						.update(suggestedEvents)
-						.set({ status: "approved" })
-						.where(eq(suggestedEvents.id, suggestedEventId));
+			const result = await db.transaction(async (tx) => {
+				await tx
+					.update(suggestedEvents)
+					.set({ status: "approved" })
+					.where(eq(suggestedEvents.id, suggestedEventId));
 
-					const updatedSuggestedEvent =
-						await tx.query.suggestedEvents.findFirst({
-							where: eq(suggestedEvents.id, suggestedEventId),
-						});
-
-					if (!updatedSuggestedEvent) {
-						throw new Error("Suggested event not found");
-					}
-
-					const [savedEvent] = await tx
-						.insert(savedEvents)
-						.values({
-							...updatedSuggestedEvent,
-							id: nanoid(),
-							userId: user.id,
-							suggestedEventId,
-						})
-						.returning();
-
-					return { suggestedEvent: updatedSuggestedEvent, savedEvent };
+				const updatedSuggestedEvent = await tx.query.suggestedEvents.findFirst({
+					where: eq(suggestedEvents.id, suggestedEventId),
 				});
 
-				return result;
-			} catch (err) {
-				const message = (err as Error).message ?? "Error, please try again";
-				console.error(message);
-				throw { error: message };
-			}
+				if (!updatedSuggestedEvent) {
+					throw new Error("Suggested event not found");
+				}
+
+				const [savedEvent] = await tx
+					.insert(savedEvents)
+					.values({
+						...updatedSuggestedEvent,
+						id: nanoid(),
+						userId: user.id,
+						suggestedEventId,
+						status: "unprocessed",
+					})
+					.returning();
+
+				return { suggestedEvent: updatedSuggestedEvent, savedEvent };
+			});
+
+			return result;
 		}),
 	bulkAcceptSuggestedEvents: protectedProcedure
 		.input(z.object({ ids: z.array(z.string()) }))
@@ -126,22 +121,3 @@ export const suggestedEventsRouter = createTRPCRouter({
 			}
 		}),
 });
-
-const getSuggestedEventByIdWithSavedEvents = async (id: SuggestedEventId) => {
-	const { id: suggestedEventId } = suggestedEventIdSchema.parse({ id });
-	const rows = await db
-		.select({ suggestedEvent: suggestedEvents, savedEvent: savedEvents })
-		.from(suggestedEvents)
-		.where(eq(suggestedEvents.id, suggestedEventId))
-		.leftJoin(
-			savedEvents,
-			eq(suggestedEvents.id, savedEvents.suggestedEventId),
-		);
-	if (rows.length === 0) return {};
-	const r = rows[0].suggestedEvent;
-	const rs = rows
-		.filter((r) => r.savedEvent !== null)
-		.map((s) => s.savedEvent) as CompleteSavedEvent[];
-
-	return { suggestedEvent: r, savedEvents: rs };
-};

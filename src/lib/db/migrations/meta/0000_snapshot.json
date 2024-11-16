@@ -1,11 +1,11 @@
 {
-  "id": "1a01a23c-ec5b-474c-9fb1-a9c3ec11db7c",
+  "id": "a4535aaa-f204-4bbe-aa0a-dc9a5dde4bfe",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.emails_sessions": {
-      "name": "emails_sessions",
+    "public.sessions": {
+      "name": "sessions",
       "schema": "",
       "columns": {
         "id": {
@@ -43,20 +43,14 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true
-        },
-        "googleIdToken": {
-          "name": "googleIdToken",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
         }
       },
       "indexes": {},
       "foreignKeys": {
-        "emails_sessions_userId_emails_user_id_fk": {
-          "name": "emails_sessions_userId_emails_user_id_fk",
-          "tableFrom": "emails_sessions",
-          "tableTo": "emails_user",
+        "sessions_userId_users_id_fk": {
+          "name": "sessions_userId_users_id_fk",
+          "tableFrom": "sessions",
+          "tableTo": "users",
           "columnsFrom": [
             "userId"
           ],
@@ -73,8 +67,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.emails_user": {
-      "name": "emails_user",
+    "public.users": {
+      "name": "users",
       "schema": "",
       "columns": {
         "id": {
@@ -89,12 +83,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "hashedPassword": {
-          "name": "hashedPassword",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "name": {
           "name": "name",
           "type": "text",
@@ -103,7 +91,7 @@
         },
         "googleId": {
           "name": "googleId",
-          "type": "integer",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         }
@@ -112,15 +100,15 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "emails_user_email_unique": {
-          "name": "emails_user_email_unique",
+        "users_email_unique": {
+          "name": "users_email_unique",
           "nullsNotDistinct": false,
           "columns": [
             "email"
           ]
         },
-        "emails_user_googleId_unique": {
-          "name": "emails_user_googleId_unique",
+        "users_googleId_unique": {
+          "name": "users_googleId_unique",
           "nullsNotDistinct": false,
           "columns": [
             "googleId"
@@ -131,8 +119,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.emails_emails": {
-      "name": "emails_emails",
+    "public.emails": {
+      "name": "emails",
       "schema": "",
       "columns": {
         "id": {
@@ -163,17 +151,11 @@
           "name": "received_at",
           "type": "timestamp",
           "primaryKey": false,
-          "notNull": true
-        },
-        "links": {
-          "name": "links",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "user_id": {
           "name": "user_id",
-          "type": "varchar(256)",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
@@ -200,8 +182,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.emails_suggested_events": {
-      "name": "emails_suggested_events",
+    "public.suggested_events": {
+      "name": "suggested_events",
       "schema": "",
       "columns": {
         "id": {
@@ -222,14 +204,14 @@
           "primaryKey": false,
           "notNull": true
         },
-        "start": {
-          "name": "start",
+        "start_time": {
+          "name": "start_time",
           "type": "timestamp",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
-        "end": {
-          "name": "end",
+        "end_time": {
+          "name": "end_time",
           "type": "timestamp",
           "primaryKey": false,
           "notNull": false
@@ -257,7 +239,7 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "'pending'"
+          "default": "'unprocessed'"
         },
         "created_at": {
           "name": "created_at",
@@ -282,8 +264,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.emails_saved_events": {
-      "name": "emails_saved_events",
+    "public.saved_events": {
+      "name": "saved_events",
       "schema": "",
       "columns": {
         "id": {
@@ -342,7 +324,7 @@
         },
         "user_id": {
           "name": "user_id",
-          "type": "varchar(256)",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
@@ -351,7 +333,7 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "'pending'"
+          "default": "'unprocessed'"
         },
         "created_at": {
           "name": "created_at",
@@ -370,10 +352,10 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "emails_saved_events_suggested_event_id_emails_suggested_events_id_fk": {
-          "name": "emails_saved_events_suggested_event_id_emails_suggested_events_id_fk",
-          "tableFrom": "emails_saved_events",
-          "tableTo": "emails_suggested_events",
+        "saved_events_suggested_event_id_suggested_events_id_fk": {
+          "name": "saved_events_suggested_event_id_suggested_events_id_fk",
+          "tableFrom": "saved_events",
+          "tableTo": "suggested_events",
           "columnsFrom": [
             "suggested_event_id"
           ],
@@ -390,8 +372,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.emails_schedules": {
-      "name": "emails_schedules",
+    "public.schedules": {
+      "name": "schedules",
       "schema": "",
       "columns": {
         "id": {
@@ -408,7 +390,7 @@
         },
         "user_id": {
           "name": "user_id",
-          "type": "varchar(256)",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },

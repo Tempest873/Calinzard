@@ -1,5 +1,5 @@
-import EmailList from "@/components/emails/EmailList";
 import { HydrateClient, trpc } from "@/lib/trpc/server";
+import { EmailsTable } from "./components/EmailsTable";
 
 export default async function Emails() {
 	void trpc.emails.getEmails.prefetch();
@@ -10,7 +10,7 @@ export default async function Emails() {
 				<div className="flex justify-between">
 					<h1 className="my-2 font-semibold text-2xl">Emails</h1>
 				</div>
-				<EmailList />
+				<EmailsTable />
 			</main>
 		</HydrateClient>
 	);
