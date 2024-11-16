@@ -35,11 +35,12 @@ export async function getGmailsAfterDate({
 				.map((msg) => msg.id)
 				.filter((id) => id !== null && id !== undefined)
 				.map(async (id) => {
-					const emailResponse = await gmail.users.messages.get({
+					const email = await gmail.users.messages.get({
 						userId: "me",
 						id,
+						format: "full",
 					});
-					return formatEmailJSON(emailResponse.data);
+					return parseEmail(email.data);
 				}),
 		);
 		return emails;
@@ -61,12 +62,16 @@ function decodeBase64(data: string) {
 	}
 }
 
-function formatEmailJSON(email: gmail_v1.Schema$Message): NewEmailParams {
+function parseEmail(email: gmail_v1.Schema$Message) {
 	const getHeader = (name: string) =>
 		email.payload?.headers?.find((header) => header.name === name)?.value ?? "";
 
+	if (!email.payload) {
+		throw Error("Email payload is undefined");
+	}
+
 	const getContentAndURL = (
-		message: gmail_v1.Schema$Message,
+		payload: gmail_v1.Schema$MessagePart,
 	): {
 		rawContent: string;
 		links: string[];
@@ -116,20 +121,19 @@ function formatEmailJSON(email: gmail_v1.Schema$Message): NewEmailParams {
 			return { body, html };
 		};
 
-		// Get the payload of the message
-		const payload = message.payload;
 		const { body, html } = getMessageBody(payload);
 		const urls = scrapeHyperlinks(html);
 		return { rawContent: body, links: urls };
 	};
-	const { rawContent, links } = getContentAndURL(email);
+
+	const { rawContent, links } = getContentAndURL(email.payload);
 
 	return {
 		...email,
-		internalDate: new Date(Number(email.internalDate)).toISOString(),
 		subject: getHeader("Subject"),
+		from: getHeader("From"),
+		internalDate: new Date(Number(email.internalDate)).toISOString(),
 		content: rawContent,
-		sender: getHeader("From"),
 		links: JSON.stringify(links),
 	};
 }
