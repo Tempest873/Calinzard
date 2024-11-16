@@ -114,7 +114,9 @@ const columns: ColumnDef<Email>[] = [
 				trpc.emails.extractEventsFromEmailById.useMutation({
 					onSuccess: async (extractedEvents) => {
 						await utils.emails.getEmails.invalidate();
-						toast.success(`Extracted ${extractedEvents.length} events!`);
+						toast.success(`Extracted ${extractedEvents.length} events!`, {
+							description: JSON.stringify(extractedEvents),
+						});
 					},
 				});
 

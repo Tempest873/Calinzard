@@ -91,14 +91,14 @@ export const columns: ColumnDef<SuggestedEvent>[] = [
 		accessorKey: "startTime",
 		header: "Start Date",
 		cell: ({ row }) => (
-			<div>{format(new Date(row.getValue("start")), "PP 'at' p")}</div>
+			<div>{format(new Date(row.getValue("startTime")), "PP 'at' p")}</div>
 		),
 	},
 	{
 		accessorKey: "endTime",
 		header: "End Date",
 		cell: ({ row }) => (
-			<div>{format(new Date(row.getValue("end")), "PP 'at' p")}</div>
+			<div>{format(new Date(row.getValue("endTime")), "PP 'at' p")}</div>
 		),
 	},
 	{
