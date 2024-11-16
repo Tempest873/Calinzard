@@ -3,6 +3,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { getCurrentSession } from "@/lib/auth";
 import { TRPCProvider } from "@/lib/trpc/client";
 import { redirect } from "next/navigation";
+import { AppSidebar } from "./AppSidebar";
 
 export default async function AppLayout({
 	children,
