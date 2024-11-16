@@ -1,12 +1,7 @@
 import { extractEventsFromEmail } from "@/lib/api/gmails/extractEventsFromEmail";
 import { getGmailsAfterDate } from "@/lib/api/gmails/getGmailsAfterDate";
 import { db } from "@/lib/db";
-import {
-	type NewEmail,
-	type NewSuggestedEvent,
-	emails,
-	suggestedEvents,
-} from "@/lib/db/schema";
+import { emails, suggestedEvents } from "@/lib/db/schema";
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "../init";
 
@@ -39,29 +34,17 @@ export const gmailsRouter = createTRPCRouter({
 						})),
 					)
 					.returning();
-				// const extractedEvents: NewSuggestedEvent[] = [];
-				const insertedEvents: NewSuggestedEvent[] = [];
-				for (const email of gmails.map((email) => ({
-					...email,
-					userId: user.id,
-					receivedAt: new Date(email.receivedAt),
-				}))) {
+
+				for (const email of insertedEmails) {
 					try {
 						const extractedEvents = await extractEventsFromEmail(email);
-						console.log(extractedEvents);
-						if (extractedEvents.length === 0) {
-							continue;
+						if (extractedEvents.length > 0) {
+							await db.insert(suggestedEvents).values(extractedEvents);
 						}
-						const ie = await db
-							.insert(suggestedEvents)
-							.values(extractedEvents)
-							.returning();
-						insertedEvents.push(...ie);
 					} catch (error) {
 						console.error(error);
 					}
 				}
-				return { emails: insertedEmails, events: insertedEvents };
 			},
 		),
 });
