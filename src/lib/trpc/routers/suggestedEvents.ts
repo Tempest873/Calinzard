@@ -5,6 +5,7 @@ import { nanoid } from "@/lib/utils";
 import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "../init";
+import { TRPCError } from "@trpc/server";
 
 export const suggestedEventsRouter = createTRPCRouter({
 	getSuggestedEvents: protectedProcedure
@@ -54,9 +55,10 @@ export const suggestedEventsRouter = createTRPCRouter({
 
 				return result;
 			} catch (err) {
-				const message = (err as Error).message ?? "Error, please try again";
-				console.error(message);
-				throw { error: message };
+				throw new TRPCError({
+					code: "INTERNAL_SERVER_ERROR",
+					message: "Error accepting suggested event",
+				});
 			}
 		}),
 	bulkAcceptSuggestedEvents: protectedProcedure

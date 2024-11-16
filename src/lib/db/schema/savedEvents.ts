@@ -11,14 +11,14 @@ import {
 import { suggestedEvents } from "./suggestedEvents";
 
 export const savedEvents = pgTable("saved_events", {
-	id: varchar("id", { length: 191 })
+	id: varchar({ length: 191 })
 		.primaryKey()
 		.$defaultFn(() => nanoid()),
-	title: text("title").notNull(),
-	description: text("description").notNull(),
-	start: timestamp("start").notNull(),
-	end: timestamp("end"),
-	location: text("location"),
+	title: text().notNull(),
+	description: text().notNull(),
+	startTime: timestamp("start_time").notNull(),
+	endTime: timestamp("end_time"),
+	location: text(),
 	registrationLink: text("registration_link"),
 	associatedOrganization: text("associated_organization"),
 	suggestedEventId: varchar("suggested_event_id", { length: 256 })
@@ -26,7 +26,7 @@ export const savedEvents = pgTable("saved_events", {
 		.notNull(),
 	userId: integer("user_id").notNull(),
 
-	status: text("status", { enum: ["unprocessed", "approved", "rejected"] })
+	status: text({ enum: ["unprocessed", "approved", "rejected"] })
 		.notNull()
 		.default("unprocessed"),
 
