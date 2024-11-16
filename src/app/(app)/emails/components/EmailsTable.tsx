@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/tooltip";
 import type { Email } from "@/lib/db/schema/emails";
 import { trpc } from "@/lib/trpc/client";
+import { useMutation } from "@tanstack/react-query";
 import {
 	type ColumnDef,
 	type ColumnFiltersState,
@@ -166,6 +167,30 @@ const columns = [
 
 export function EmailsTable() {
 	const { data: emails, isPending } = trpc.emails.getEmails.useQuery();
+	const utils = trpc.useUtils();
+
+	const { mutateAsync: processEmail } =
+		trpc.emails.extractEventsFromEmail.useMutation();
+
+	const { mutate: bulkProcessEmails, isPending: isBulkProcessing } =
+		useMutation({
+			mutationFn: async (emails: Email[]) => {
+				const results = await Promise.all(
+					emails.map((email) => processEmail(email)),
+				);
+				return results;
+			},
+			onSuccess: async (results) => {
+				await utils.emails.getEmails.invalidate();
+				const totalEvents = results.reduce(
+					(acc, curr) => acc + (curr?.length || 0),
+					0,
+				);
+				toast.success(
+					`Extracted ${totalEvents} events from ${results.length} emails!`,
+				);
+			},
+		});
 
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -187,6 +212,8 @@ export function EmailsTable() {
 		getRowId: (row) => row.id,
 	});
 
+	const selectedEmailIds = Object.keys(rowSelection);
+
 	return (
 		<div className="w-full">
 			<div className="flex items-center py-4">
@@ -198,6 +225,38 @@ export function EmailsTable() {
 					}
 					className="max-w-sm"
 				/>
+				{selectedEmailIds.length > 0 && (
+					<div className="ml-4">
+						<TooltipProvider>
+							<Tooltip>
+								<TooltipTrigger>
+									<Button
+										variant="outline"
+										size="sm"
+										onClick={() => {
+											const selectedEmails = emails?.filter((email) =>
+												selectedEmailIds.includes(email.id),
+											);
+											if (!selectedEmails) return;
+											return bulkProcessEmails(selectedEmails);
+										}}
+										disabled={isBulkProcessing}
+									>
+										{isBulkProcessing ? (
+											<Loader2 className="h-4 w-4 animate-spin" />
+										) : (
+											<Wand2 className="mr-2 h-4 w-4" />
+										)}
+										Process All
+									</Button>
+								</TooltipTrigger>
+								<TooltipContent>
+									Extract events from all selected emails
+								</TooltipContent>
+							</Tooltip>
+						</TooltipProvider>
+					</div>
+				)}
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
 						<Button variant="outline" className="ml-auto">
