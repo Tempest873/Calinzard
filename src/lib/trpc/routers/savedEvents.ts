@@ -56,11 +56,11 @@ export const savedEventsRouter = createTRPCRouter({
 				.update(savedEvents)
 				.set({ status: "unprocessed" })
 				.where(eq(savedEvents.id, id));
-			await addEventsToCalendar({
+			const htmlLink = await addEventsToCalendar({
 				userToken: session.googleAccessToken,
 				events: [matchingSavedEvent],
 			});
-			return { savedEvents: matchingSavedEvent };
+			return { savedEvents: matchingSavedEvent, htmlLink };
 		}),
 	bulkExportSavedEvents: protectedProcedure
 		.input(z.object({ ids: z.array(z.string()) }))
@@ -72,11 +72,11 @@ export const savedEventsRouter = createTRPCRouter({
 				.update(savedEvents)
 				.set({ status: "unprocessed" })
 				.where(inArray(savedEvents.id, ids));
-			await addEventsToCalendar({
+			const htmlLinks = await addEventsToCalendar({
 				userToken: session.googleAccessToken,
 				events: selectedSavedEvents,
 			});
-			return { savedEvents: selectedSavedEvents };
+			return { savedEvents: selectedSavedEvents, htmlLinks };
 		}),
 });
 
@@ -107,20 +107,22 @@ async function addEventsToCalendar({
 				calendarId: "primary",
 				requestBody: event,
 			});
-			const data = z
+			const { htmlLink } = z
 				.object({
 					htmlLink: z.string(),
 				})
 				.parse(res.data);
 
-			console.log("Potential event created:", data.htmlLink);
-			return data;
+			console.log("Potential event created:", htmlLink);
+			return htmlLink;
 		} catch (error) {
 			console.error("Error creating event:", error);
 			throw error;
 		}
 	});
 
-	const createdEvents = await Promise.all(createdEventsPromises);
+	const createdEvents = (await Promise.all(createdEventsPromises)).filter(
+		(e) => e !== undefined,
+	);
 	return createdEvents;
 }
