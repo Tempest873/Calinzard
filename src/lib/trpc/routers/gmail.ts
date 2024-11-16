@@ -1,12 +1,11 @@
-import { extractEventsFromEmail } from "@/lib/api/gmails/extractEventsFromEmail";
 import { getGmailsAfterDate } from "@/lib/api/gmails/getGmailsAfterDate";
 import { db } from "@/lib/db";
-import { emails, suggestedEvents } from "@/lib/db/schema";
+import { emails } from "@/lib/db/schema";
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "../init";
 
 export const gmailsRouter = createTRPCRouter({
-	processGmailsAfterDate: protectedProcedure
+	insertGmailsAfterDateIntoDatabase: protectedProcedure
 		.input(
 			z.object({
 				startDate: z.date(),
@@ -33,18 +32,10 @@ export const gmailsRouter = createTRPCRouter({
 							userId: user.id,
 						})),
 					)
+					.onConflictDoNothing()
 					.returning();
 
-				for (const email of insertedEmails) {
-					try {
-						const extractedEvents = await extractEventsFromEmail(email);
-						if (extractedEvents.length > 0) {
-							await db.insert(suggestedEvents).values(extractedEvents);
-						}
-					} catch (error) {
-						console.error(error);
-					}
-				}
+				return { insertedEmails };
 			},
 		),
 });
