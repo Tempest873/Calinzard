@@ -89,7 +89,9 @@ function parseEmail(email: gmail_v1.Schema$Message) {
 		...email,
 		subject: getHeader("Subject"),
 		from: getHeader("From"),
-		internalDate: new Date(Number(email.internalDate)).toISOString(),
+		receivedAt: email.internalDate
+			? new Date(Number(email.internalDate))
+			: null,
 		content: body,
 		// links: JSON.stringify(links),
 	};

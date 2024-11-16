@@ -16,8 +16,8 @@ export const emails = pgTable("emails", {
 	subject: text("subject").notNull(),
 	content: text("content").notNull(),
 	sender: text("sender").notNull(),
-	receivedAt: timestamp("received_at").notNull(),
-	links: text("links").notNull(),
+	receivedAt: timestamp("received_at"),
+	// links: text("links").notNull(),
 	userId: integer("user_id").notNull(),
 
 	createdAt: timestamp("created_at").notNull().default(sql`now()`),

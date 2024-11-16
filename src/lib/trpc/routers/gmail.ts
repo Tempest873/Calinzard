@@ -5,7 +5,7 @@ import {
 	type NewEmail,
 	type NewSuggestedEvent,
 	emails,
-	suggestedEvents
+	suggestedEvents,
 } from "@/lib/db/schema";
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "../init";
@@ -25,18 +25,27 @@ export const gmailsRouter = createTRPCRouter({
 					maxResults,
 					date: startDate,
 				});
-				const newEmails: NewEmail[] = gmails.map((email) => ({
-					...email,
-					userId: user.id,
-					receivedAt: new Date(email.receivedAt),
-				}));
 				const insertedEmails = await db
 					.insert(emails)
-					.values(newEmails)
+					.values(
+						gmails.map((email) => ({
+							id: email.id ?? undefined,
+							subject: email.subject,
+							content: email.content,
+							sender: email.from,
+							receivedAt: email.receivedAt,
+							// links: JSON.stringify(email.links),
+							userId: user.id,
+						})),
+					)
 					.returning();
 				// const extractedEvents: NewSuggestedEvent[] = [];
 				const insertedEvents: NewSuggestedEvent[] = [];
-				for (const email of newEmails) {
+				for (const email of gmails.map((email) => ({
+					...email,
+					userId: user.id,
+					receivedAt: new Date(email.receivedAt),
+				}))) {
 					try {
 						const extractedEvents = await extractEventsFromEmail(email);
 						console.log(extractedEvents);
