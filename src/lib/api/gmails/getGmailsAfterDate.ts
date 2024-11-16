@@ -1,4 +1,5 @@
-import type { NewEmailParams } from "@/lib/db/schema";
+import type { NewEmail } from "@/lib/db/schema/emails";
+import { format } from "date-fns";
 import { type gmail_v1, google } from "googleapis";
 
 export async function getGmailsAfterDate({
@@ -9,14 +10,13 @@ export async function getGmailsAfterDate({
 	token: string;
 	maxResults?: number;
 	date: Date;
-}): Promise<NewEmailParams[]> {
+}): Promise<NewEmail[]> {
 	const oauth2Client = new google.auth.OAuth2();
 	oauth2Client.setCredentials({ access_token: token });
-
 	const gmail = google.gmail({ version: "v1", auth: oauth2Client });
 
 	try {
-		const formattedDate = date.toISOString().split("T")[0].replace(/-/g, "/");
+		const formattedDate = format(date, "yyyy/MM/dd");
 		const {
 			data: { messages },
 		} = await gmail.users.messages.list({
