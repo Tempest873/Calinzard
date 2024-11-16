@@ -49,4 +49,3 @@ export const suggestedEventIdSchema = baseSchema.pick({ id: true });
 // Types for suggestedEvents - used to type API request params and within Components
 export type SuggestedEvent = typeof suggestedEvents.$inferSelect;
 export type NewSuggestedEvent = z.infer<typeof insertSuggestedEventSchema>;
-export type SuggestedEventId = z.infer<typeof suggestedEventIdSchema>["id"];

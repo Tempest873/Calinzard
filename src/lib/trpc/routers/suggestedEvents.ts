@@ -1,11 +1,6 @@
-import { getUserAuth } from "@/lib/auth/utils";
 import { db } from "@/lib/db/index";
-import { type CompleteSavedEvent, savedEvents } from "@/lib/db/schema";
-import {
-	type SuggestedEventId,
-	suggestedEventIdSchema,
-	suggestedEvents,
-} from "@/lib/db/schema/suggestedEvents";
+import { savedEvents } from "@/lib/db/schema";
+import { suggestedEvents } from "@/lib/db/schema/suggestedEvents";
 import { nanoid } from "@/lib/utils";
 import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
@@ -126,22 +121,3 @@ export const suggestedEventsRouter = createTRPCRouter({
 			}
 		}),
 });
-
-const getSuggestedEventByIdWithSavedEvents = async (id: SuggestedEventId) => {
-	const { id: suggestedEventId } = suggestedEventIdSchema.parse({ id });
-	const rows = await db
-		.select({ suggestedEvent: suggestedEvents, savedEvent: savedEvents })
-		.from(suggestedEvents)
-		.where(eq(suggestedEvents.id, suggestedEventId))
-		.leftJoin(
-			savedEvents,
-			eq(suggestedEvents.id, savedEvents.suggestedEventId),
-		);
-	if (rows.length === 0) return {};
-	const r = rows[0].suggestedEvent;
-	const rs = rows
-		.filter((r) => r.savedEvent !== null)
-		.map((s) => s.savedEvent) as CompleteSavedEvent[];
-
-	return { suggestedEvent: r, savedEvents: rs };
-};
