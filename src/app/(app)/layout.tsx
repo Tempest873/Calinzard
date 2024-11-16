@@ -69,16 +69,6 @@ const items = [
 		icon: HomeIcon,
 	},
 	{
-		title: "Account",
-		url: "/account",
-		icon: UserIcon,
-	},
-	{
-		title: "Settings",
-		url: "/settings",
-		icon: CogIcon,
-	},
-	{
 		title: "Launch",
 		url: "/launch",
 		icon: RocketIcon,
@@ -97,6 +87,16 @@ const items = [
 		title: "Saved Events",
 		url: "/saved-events",
 		icon: BookmarkIcon,
+	},
+	{
+		title: "Account",
+		url: "/account",
+		icon: UserIcon,
+	},
+	{
+		title: "Settings",
+		url: "/settings",
+		icon: CogIcon,
 	},
 ];
 
