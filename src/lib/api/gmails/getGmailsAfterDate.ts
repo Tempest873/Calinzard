@@ -44,15 +44,6 @@ export async function getGmailsAfterDate({
 	return emails;
 }
 
-function decodeBase64(data: string) {
-	try {
-		return Buffer.from(data, "base64").toString("utf-8");
-	} catch (e) {
-		console.error("Error decoding base64 data: ", e);
-		return "";
-	}
-}
-
 function parseEmail(email: gmail_v1.Schema$Message) {
 	const getHeader = (name: string) =>
 		email.payload?.headers?.find((header) => header.name === name)?.value ?? "";
