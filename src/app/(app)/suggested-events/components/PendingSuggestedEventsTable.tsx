@@ -202,7 +202,7 @@ export const columns: ColumnDef<SuggestedEvent>[] = [
 ];
 
 export function UnprocessedSavedEventsTable() {
-	const { data: UnprocessedSavedEvents, isPending } =
+	const { data: unprocessedSavedEvents, isPending } =
 		trpc.suggestedEvents.getUnprocessedSuggestedEvents.useQuery();
 
 	const [sorting, setSorting] = useState<SortingState>([]);
@@ -229,7 +229,7 @@ export function UnprocessedSavedEventsTable() {
 		});
 
 	const table = useReactTable({
-		data: UnprocessedSavedEvents ?? [],
+		data: unprocessedSavedEvents ?? [],
 		columns,
 		onSortingChange: setSorting,
 		onColumnFiltersChange: setColumnFilters,

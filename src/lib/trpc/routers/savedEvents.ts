@@ -43,7 +43,7 @@ export const savedEventsRouter = createTRPCRouter({
 				...r.savedEvent,
 				suggestedEvent: r.suggestedEvent,
 			}));
-			return { UnprocessedSavedEvents: s };
+			return { unprocessedSavedEvents: s };
 		},
 	),
 	getSavedEventById: protectedProcedure

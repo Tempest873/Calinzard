@@ -163,7 +163,7 @@ export function DataTableDemo() {
 		});
 
 	const table = useReactTable({
-		data: data?.UnprocessedSavedEvents ?? [],
+		data: data?.unprocessedSavedEvents ?? [],
 		columns,
 		onSortingChange: setSorting,
 		onColumnFiltersChange: setColumnFilters,
