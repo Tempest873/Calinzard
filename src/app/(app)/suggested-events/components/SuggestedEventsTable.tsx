@@ -90,15 +90,19 @@ export const columns = [
 	}),
 	columnHelper.accessor("startTime", {
 		header: "Start Date",
-		cell: ({ getValue }) => (
-			<div>{format(new Date(getValue()), "PP 'at' p")}</div>
-		),
+		cell: ({ getValue }) => {
+			const value = getValue();
+			if (!value) return "N/A";
+			return <div>{format(new Date(value), "PP 'at' p")}</div>;
+		},
 	}),
 	columnHelper.accessor("endTime", {
 		header: "End Date",
-		cell: ({ getValue }) => (
-			<div>{format(new Date(getValue()), "PP 'at' p")}</div>
-		),
+		cell: ({ getValue }) => {
+			const value = getValue();
+			if (!value) return "N/A";
+			return <div>{format(new Date(value), "PP 'at' p")}</div>;
+		},
 	}),
 	columnHelper.accessor("location", {
 		header: "Location",

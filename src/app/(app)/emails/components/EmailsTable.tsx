@@ -93,11 +93,11 @@ const columns = [
 	}),
 	columnHelper.accessor("receivedAt", {
 		header: "Received",
-		cell: ({ getValue }) => (
-			<div>
-				{getValue() ? format(new Date(getValue()), "PP 'at' p") : "N/A"}
-			</div>
-		),
+		cell: ({ getValue }) => {
+			const value = getValue();
+			if (!value) return "N/A";
+			return <div>{format(new Date(value), "PP 'at' p")}</div>;
+		},
 	}),
 	columnHelper.display({
 		id: "actions",
