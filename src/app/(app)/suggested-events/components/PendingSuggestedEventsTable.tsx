@@ -201,7 +201,7 @@ export const columns: ColumnDef<SuggestedEvent>[] = [
 	},
 ];
 
-export function SuggestedEventsTable() {
+export function PendingSuggestedEventsTable() {
 	const { data: pendingSuggestedEvents, isPending } =
 		trpc.suggestedEvents.getPendingSuggestedEvents.useQuery();
 
