@@ -5,23 +5,32 @@ import { createOpenAI as createGroq } from "@ai-sdk/openai";
 import { generateObject } from "ai";
 import { parseDate } from "chrono-node";
 import { z } from "zod";
+import { JSONParseError, TypeValidationError } from "ai";
+import { TRPCError } from "@trpc/server";
 
-const MODEL_CHAR_LIMIT = 32000; // Adjust this value based on the model's limit
+const MODEL_CHAR_LIMIT = 32000;
 
 function truncateContent(content: string, limit: number): string {
+	if (!content) return "";
 	if (content.length <= limit) return content;
 	return `${content.slice(0, limit)}... [Content truncated due to length]`;
 }
 
 export async function extractEventsFromEmail(email: NewEmail) {
-	const groq = createGroq({
-		baseURL: "https://api.groq.com/openai/v1",
-		apiKey: env.GROQ_API_KEY,
-	});
+	try {
+		const groq = createGroq({
+			baseURL: "https://api.groq.com/openai/v1",
+			apiKey: env.GROQ_API_KEY,
+		});
 
-	const { content, ...metadata } = email;
-	const truncatedContent = truncateContent(content, MODEL_CHAR_LIMIT);
-	const plaintextPrompt = `
+		const { content, ...metadata } = email;
+		const truncatedContent = truncateContent(content, MODEL_CHAR_LIMIT);
+
+		if (!truncatedContent) {
+			return [];
+		}
+
+		const plaintextPrompt = `
 You will be given an email with metadata and content. Your task is to read the content and identify any events or meetings mentioned, then extract information about these events. Do not attempt to calculate dates or times. Instead, include relevant excerpts from the original text for dates and times. These will be processed by an external library.
 
 Here is the email metadata:
@@ -83,28 +92,55 @@ registrationLink: null
 Ensure that your output strictly follows the format specified above, as it will be parsed programmatically.
 `;
 
-	const { object } = await generateObject({
-		model: groq("llama-3.1-8b-instant"),
-		output: "array",
-		schema: z.object({
-			title: z.string(),
-			senderOrg: z.string(),
-			location: z.string(),
-			startTime: z.string(),
-			endTime: z.string(),
-			description: z.string(),
-			registrationLink: z.string().url().nullable(),
-		}),
-		prompt: plaintextPrompt,
-	});
+		const { object } = await generateObject({
+			model: groq("llama-3.1-8b-instant"),
+			output: "array",
+			schema: z.object({
+				title: z.string(),
+				senderOrg: z.string(),
+				location: z.string(),
+				startTime: z.string(),
+				endTime: z.string(),
+				description: z.string(),
+				registrationLink: z.string().url().nullable(),
+			}),
+			prompt: plaintextPrompt,
+		});
 
-	const events = object.map(
-		(event): NewSuggestedEvent => ({
-			...event,
-			title: event.title,
-			startTime: event.startTime !== "N/A" ? parseDate(event.startTime) : null,
-			endTime: event.endTime !== "N/A" ? parseDate(event.endTime) : null,
-		}),
-	);
-	return events;
+		const events: NewSuggestedEvent[] = object
+			.map((event): NewSuggestedEvent | null => {
+				try {
+					if (event.title === "N/A") return null;
+					return {
+						...event,
+						startTime:
+							event.startTime !== "N/A" ? parseDate(event.startTime) : null,
+						endTime: event.endTime !== "N/A" ? parseDate(event.endTime) : null,
+					};
+				} catch (err) {
+					console.error("Failed to parse event:", err);
+					return null;
+				}
+			})
+			.filter((event) => event !== null);
+
+		return events;
+	} catch (error) {
+		if (error instanceof TypeValidationError) {
+			throw new TRPCError({
+				code: "BAD_REQUEST",
+				message: `Invalid output from LLM: ${error.message}`,
+			});
+		}
+		if (error instanceof JSONParseError) {
+			throw new TRPCError({
+				code: "BAD_REQUEST",
+				message: `Failed to parse LLM response: ${error.message}`,
+			});
+		}
+		throw new TRPCError({
+			code: "INTERNAL_SERVER_ERROR",
+			message: `Unknown error occurred: ${error}`,
+		});
+	}
 }
