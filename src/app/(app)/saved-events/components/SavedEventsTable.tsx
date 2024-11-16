@@ -114,9 +114,11 @@ export const columns = [
 
 			const { mutate: exportSavedEvent, isPending: isExporting } =
 				trpc.savedEvents.exportSavedEvent.useMutation({
-					onSuccess: async () => {
+					onSuccess: async (data) => {
 						await utils.savedEvents.getSavedEvents.invalidate();
-						toast.success("Exported Event!");
+						toast.success("Exported Event!", {
+							description: `Event created at ${data.htmlLink}`,
+						});
 					},
 					onError: (error) => {
 						toast.error("Error exporting event", {
@@ -189,9 +191,11 @@ export function SavedEventsTable() {
 
 	const { mutate: bulkExportSavedEvents, isPending: isExportingBulk } =
 		trpc.savedEvents.bulkExportSavedEvents.useMutation({
-			onSuccess: async () => {
+			onSuccess: async (data) => {
 				await utils.savedEvents.getSavedEvents.invalidate();
-				toast.success("Exported selected events!");
+				toast.success("Exported selected events!", {
+					description: `Events created at ${data.htmlLinks.join(", ")}`,
+				});
 			},
 			onError: (error) => {
 				toast.error("Error exporting selected events", {
