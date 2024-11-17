@@ -46,7 +46,7 @@ import { redirect } from "next/navigation";
 const items = [
 	{
 		title: "Home",
-		url: "/dashboard",
+		url: "/launch",
 		icon: HomeIcon,
 	},
 	{

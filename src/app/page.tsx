@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 export default async function LandingPage() {
 	const { session } = await getCurrentSession();
 	if (session) {
-		redirect("/dashboard");
+		redirect("/launch");
 	}
 	return (
 		<div className="flex min-h-screen flex-col">

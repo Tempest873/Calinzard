@@ -7,7 +7,7 @@ export default async function AuthLayout({
 	children: React.ReactNode;
 }) {
 	const { session } = await getCurrentSession();
-	if (session) redirect("/dashboard");
+	if (session) redirect("/launch");
 
 	return <div className="h-screen bg-muted pt-8">{children}</div>;
 }

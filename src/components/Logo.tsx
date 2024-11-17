@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export function Logo() {
 	return (
-		<Link className="flex items-center justify-center" href="/dashboard">
+		<Link className="flex items-center justify-center" href="/launch">
 			<MailIcon className="h-6 w-6 text-blue-600" />
 			<span className="ml-2 font-bold text-xl">Calinzard</span>
 		</Link>
