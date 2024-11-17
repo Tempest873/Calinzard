@@ -50,8 +50,8 @@ const items = [
 		icon: RocketIcon,
 	},
 	{
-		title: "Emails",
-		url: "/emails",
+		title: "Unparsed Emails",
+		url: "/unparsed-emails",
 		icon: MailIcon,
 	},
 	{

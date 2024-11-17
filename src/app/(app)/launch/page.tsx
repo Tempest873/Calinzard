@@ -35,7 +35,7 @@ export default function LandingPage() {
 					action: {
 						label: "View Emails",
 						onClick: () => {
-							router.push("/emails");
+							router.push("/unparsed-emails");
 						},
 					},
 				});
