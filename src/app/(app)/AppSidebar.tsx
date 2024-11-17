@@ -45,11 +45,6 @@ import { redirect } from "next/navigation";
 
 const items = [
 	{
-		title: "Home",
-		url: "/launch",
-		icon: HomeIcon,
-	},
-	{
 		title: "Launch",
 		url: "/launch",
 		icon: RocketIcon,
@@ -91,7 +86,7 @@ export function AppSidebar({ user }: { user: User }) {
 		<Sidebar>
 			<SidebarContent>
 				<SidebarGroup>
-					<SidebarGroupLabel>Application</SidebarGroupLabel>
+					<SidebarGroupLabel>Calinzard</SidebarGroupLabel>
 					<SidebarGroupContent>
 						<SidebarMenu>
 							{items.map((item) => (
