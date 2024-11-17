@@ -127,7 +127,6 @@ Ensure that your output strictly follows the format specified above, as it will 
 		prompt: plaintextPrompt,
 	});
 
-	console.log("🚀 ~ object:", object);
 	return object;
 }
 
