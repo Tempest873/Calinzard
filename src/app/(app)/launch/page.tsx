@@ -26,7 +26,6 @@ const loadingStates = [
 ];
 
 export default function LandingPage() {
-	const [date, setDate] = useState<Date>();
 	const router = useRouter();
 	const { mutate: launchEmails, isPending: isLaunchingEmails } =
 		trpc.gmails.insertGmailsAfterDateIntoDatabase.useMutation({
@@ -48,6 +47,7 @@ export default function LandingPage() {
 			},
 		});
 
+	const [date, setDate] = useState<Date>();
 	return (
 		<div className="flex min-h-screen flex-col">
 			<MultiStepLoader
