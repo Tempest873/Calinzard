@@ -64,7 +64,6 @@ function parseEmail(email: gmail_v1.Schema$Message) {
 
 		const singlePartMessage = payload.body?.data;
 		if (singlePartMessage) {
-			// Handle single part message
 			return decodeBody(singlePartMessage);
 		}
 
