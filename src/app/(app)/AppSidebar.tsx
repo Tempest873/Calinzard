@@ -158,17 +158,11 @@ export function AppSidebar({ user }: { user: User }) {
 								</DropdownMenuLabel>
 								<DropdownMenuSeparator />
 								<DropdownMenuGroup>
-									<DropdownMenuItem>
-										<BadgeCheck className="mr-2 h-4 w-4" />
-										Account
-									</DropdownMenuItem>
-									<DropdownMenuItem>
-										<CreditCard className="mr-2 h-4 w-4" />
-										Billing
-									</DropdownMenuItem>
-									<DropdownMenuItem>
-										<Bell className="mr-2 h-4 w-4" />
-										Notifications
+									<DropdownMenuItem asChild>
+										<a href="/account">
+											<BadgeCheck className="mr-2 h-4 w-4" />
+											Account
+										</a>
 									</DropdownMenuItem>
 								</DropdownMenuGroup>
 								<DropdownMenuSeparator />

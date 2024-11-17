@@ -1,17 +1,18 @@
 import { getCurrentSession } from "@/lib/auth";
-import { HydrateClient, trpc } from "@/lib/trpc/server";
-import { redirect } from "next/navigation";
+import SignOutBtn from "@/components/auth/SignOutBtn";
 
 export default async function Account() {
-	const { user } = await getCurrentSession();
-	if (!user) redirect("/sign-in");
-	void trpc.users.getUserById.prefetch({ id: user.id });
-
+	const { session, user } = await getCurrentSession();
 	return (
-		<HydrateClient>
-			<main>
-				<h1 className="my-4 font-semibold text-2xl">Account</h1>
-			</main>
-		</HydrateClient>
+		<main className="">
+			<h1 className="my-2 font-bold text-2xl">Profile</h1>
+			<pre className="my-2 rounded-lg bg-secondary p-4">
+				{JSON.stringify(session, null, 2)}
+			</pre>
+			<pre className="my-2 rounded-lg bg-secondary p-4">
+				{JSON.stringify(user, null, 2)}
+			</pre>
+			<SignOutBtn />
+		</main>
 	);
 }

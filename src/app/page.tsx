@@ -1,10 +1,10 @@
-import { getUserAuth } from "@/lib/auth/utils";
+import { getCurrentSession } from "@/lib/auth";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 export default async function LandingPage() {
-	const { session } = await getUserAuth();
+	const { session } = await getCurrentSession();
 	if (session) {
 		redirect("/dashboard");
 	}
