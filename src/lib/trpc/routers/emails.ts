@@ -42,6 +42,12 @@ export const emailsRouter = createTRPCRouter({
 					.values(extractedEvents)
 					.onConflictDoNothing();
 			}
+			await db
+				.update(emails)
+				.set({
+					processedByEventExtractorAt: new Date(),
+				})
+				.where(eq(emails.id, id));
 			return extractedEvents;
 		}),
 	extractEventsFromEmail: protectedProcedure
@@ -54,6 +60,12 @@ export const emailsRouter = createTRPCRouter({
 					.values(extractedEvents)
 					.onConflictDoNothing();
 			}
+			await db
+				.update(emails)
+				.set({
+					processedByEventExtractorAt: new Date(),
+				})
+				.where(eq(emails.id, email.id));
 			return extractedEvents;
 		}),
 });
