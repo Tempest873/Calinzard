@@ -32,11 +32,11 @@ export default function LandingPage() {
 		trpc.gmails.insertGmailsAfterDateIntoDatabase.useMutation({
 			onSuccess: (res) => {
 				toast.success(`Processed ${res.insertedEmails.length} emails!`, {
-					description: `${res.insertedEmails.length} events moved to processing queue!`,
+					description: `${res.insertedEmails.length} emails moved to processing queue!`,
 					action: {
-						label: "View Suggested Events",
+						label: "View Emails",
 						onClick: () => {
-							router.push("/suggested-events");
+							router.push("/emails");
 						},
 					},
 				});
