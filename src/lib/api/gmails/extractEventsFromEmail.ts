@@ -9,6 +9,8 @@ import { parseDate } from "chrono-node";
 import { z } from "zod";
 import { encode, decode } from "gpt-tokenizer";
 
+const API_TOKEN_LIMIT = 1_000_000;
+
 const groq = createGroq({
 	baseURL: "https://api.groq.com/openai/v1",
 	apiKey: env.GROQ_API_KEY,
@@ -133,7 +135,10 @@ export async function extractEventsFromEmail(email: Email) {
 	try {
 		const { content, ...metadata } = email;
 		if (!content) return [];
-		const chunks = splitContentIntoChunks({ content, tokenLimit: 1_000_000 });
+		const chunks = splitContentIntoChunks({
+			content,
+			tokenLimit: API_TOKEN_LIMIT,
+		});
 		if (chunks.length === 0) return [];
 
 		const chunkResults = await Promise.all(
