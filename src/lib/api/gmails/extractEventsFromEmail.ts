@@ -1,12 +1,21 @@
 import type { NewSuggestedEvent } from "@/lib/db/schema";
-import type { Email, NewEmail } from "@/lib/db/schema/emails";
+import type { Email } from "@/lib/db/schema/emails";
 import { env } from "@/lib/env.mjs";
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI as createGroq } from "@ai-sdk/openai";
-import { generateObject } from "ai";
+import { TRPCError } from "@trpc/server";
+import { generateObject, JSONParseError, TypeValidationError } from "ai";
 import { parseDate } from "chrono-node";
 import { z } from "zod";
-import { JSONParseError, TypeValidationError } from "ai";
-import { TRPCError } from "@trpc/server";
+
+const groq = createGroq({
+	baseURL: "https://api.groq.com/openai/v1",
+	apiKey: env.GROQ_API_KEY,
+});
+
+const google = createGoogleGenerativeAI({
+	apiKey: env.GOOGLE_GENERATIVE_AI_API_KEY,
+});
 
 const MODEL_CHAR_LIMIT = 32000;
 
@@ -18,11 +27,6 @@ function truncateContent(content: string, limit: number): string {
 
 export async function extractEventsFromEmail(email: Email) {
 	try {
-		const groq = createGroq({
-			baseURL: "https://api.groq.com/openai/v1",
-			apiKey: env.GROQ_API_KEY,
-		});
-
 		const { content, ...metadata } = email;
 		const truncatedContent = truncateContent(content, MODEL_CHAR_LIMIT);
 
@@ -93,7 +97,7 @@ Ensure that your output strictly follows the format specified above, as it will 
 `;
 
 		const { object } = await generateObject({
-			model: groq("llama-3.1-8b-instant"),
+			model: google("gemini-1.5-flash-latest"),
 			output: "array",
 			schema: z.object({
 				title: z.string(),
