@@ -110,12 +110,16 @@ Ensure that your output strictly follows the format specified above, as it will 
 		const events: NewSuggestedEvent[] = object
 			.map((event): NewSuggestedEvent | null => {
 				try {
-					if (event.title === "N/A") return null;
+					const isNamelessOrNoTime =
+						event.title === "N/A" ||
+						event.startTime === "N/A" ||
+						event.endTime === "N/A";
+					if (isNamelessOrNoTime) return null;
+
 					return {
 						...event,
-						startTime:
-							event.startTime !== "N/A" ? parseDate(event.startTime) : null,
-						endTime: event.endTime !== "N/A" ? parseDate(event.endTime) : null,
+						startTime: parseDate(event.startTime),
+						endTime: parseDate(event.endTime),
 					};
 				} catch (err) {
 					console.error("Failed to parse event:", err);
