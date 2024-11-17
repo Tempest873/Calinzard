@@ -7,6 +7,7 @@ import { TRPCError } from "@trpc/server";
 import { generateObject, JSONParseError, TypeValidationError } from "ai";
 import { parseDate } from "chrono-node";
 import { z } from "zod";
+import { encode, decode } from "gpt-tokenizer";
 
 const groq = createGroq({
 	baseURL: "https://api.groq.com/openai/v1",
@@ -17,24 +18,37 @@ const google = createGoogleGenerativeAI({
 	apiKey: env.GOOGLE_GENERATIVE_AI_API_KEY,
 });
 
-const MODEL_CHAR_LIMIT = 32000;
+function splitContentIntoChunks({
+	content,
+	tokenLimit,
+}: { content: string; tokenLimit: number }): string[] {
+	if (!content) return [];
 
-function truncateContent(content: string, limit: number): string {
-	if (!content) return "";
-	if (content.length <= limit) return content;
-	return `${content.slice(0, limit)}... [Content truncated due to length]`;
+	const tokens = encode(content);
+	if (tokens.length <= tokenLimit) return [content];
+	const chunks: string[] = [];
+	let currentChunk: number[] = [];
+
+	for (const token of tokens) {
+		if (currentChunk.length >= tokenLimit) {
+			chunks.push(decode(currentChunk));
+			currentChunk = [];
+		}
+		currentChunk.push(token);
+	}
+
+	if (currentChunk.length > 0) {
+		chunks.push(decode(currentChunk));
+	}
+
+	return chunks;
 }
 
-export async function extractEventsFromEmail(email: Email) {
-	try {
-		const { content, ...metadata } = email;
-		const truncatedContent = truncateContent(content, MODEL_CHAR_LIMIT);
-
-		if (!truncatedContent) {
-			return [];
-		}
-
-		const plaintextPrompt = `
+async function processEmailChunk(
+	chunk: string,
+	metadata: Omit<Email, "content">,
+) {
+	const plaintextPrompt = `
 You will be given an email with metadata and content. Your task is to read the content and identify any events or meetings mentioned, then extract information about these events. Do not attempt to calculate dates or times. Instead, include relevant excerpts from the original text for dates and times. These will be processed by an external library.
 
 Here is the email metadata:
@@ -44,7 +58,7 @@ ${JSON.stringify(metadata)}
 
 And here is the email content:
 <email_content>
-${truncatedContent}
+${chunk}
 </email_content>
 
 Follow these steps:
@@ -76,7 +90,7 @@ location: [Location or "N/A"]
 startTime: [Relevant excerpt for start time or "N/A"]
 endTime: [Relevant excerpt for end time or "N/A"]
 description: [Description of the event with relevant details or "N/A"]
-registrationLink: [Registration link or null if not mentioned]
+registrationLink: [Registration link or "N/A"]
 </event>
 
 If multiple events are mentioned, provide information for each event in separate <event> tags.
@@ -90,28 +104,58 @@ location: "N/A"
 startTime: "N/A"
 endTime: "N/A"
 description: "N/A"
-registrationLink: null
+registrationLink: "N/A"
 </event>
 
 Ensure that your output strictly follows the format specified above, as it will be parsed programmatically.
 `;
 
-		const { object } = await generateObject({
-			model: google("gemini-1.5-flash-latest"),
-			output: "array",
-			schema: z.object({
-				title: z.string(),
-				senderOrg: z.string(),
-				location: z.string(),
-				startTime: z.string(),
-				endTime: z.string(),
-				description: z.string(),
-				registrationLink: z.string().url().nullable(),
-			}),
-			prompt: plaintextPrompt,
-		});
+	const { object } = await generateObject({
+		model: google("gemini-1.5-flash-latest"),
+		output: "array",
+		schema: z.object({
+			title: z.string(),
+			senderOrg: z.string(),
+			location: z.string(),
+			startTime: z.string(),
+			endTime: z.string(),
+			description: z.string(),
+			registrationLink: z.string(),
+		}),
+		prompt: plaintextPrompt,
+	});
 
-		const events: NewSuggestedEvent[] = object
+	console.log("🚀 ~ object:", object);
+	return object;
+}
+
+export async function extractEventsFromEmail(email: Email) {
+	try {
+		const { content, ...metadata } = email;
+		if (!content) return [];
+		const chunks = splitContentIntoChunks({ content, tokenLimit: 1_000_000 });
+		if (chunks.length === 0) return [];
+
+		const chunkResults = await Promise.all(
+			chunks.map((chunk) => processEmailChunk(chunk, metadata)),
+		);
+
+		const allSuggestedEventsFromChunks = chunkResults.flat();
+		const allUniqueSuggestedEvents = Array.from(
+			allSuggestedEventsFromChunks
+				.reduce<
+					Map<string, Awaited<ReturnType<typeof processEmailChunk>>[number]>
+				>((acc, event) => {
+					const eventKey = `${event.title}-${event.startTime}-${event.endTime}`;
+					if (!acc.has(eventKey)) {
+						acc.set(eventKey, event);
+					}
+					return acc;
+				}, new Map())
+				.values(),
+		);
+
+		const events: NewSuggestedEvent[] = allUniqueSuggestedEvents
 			.map((event): NewSuggestedEvent | null => {
 				try {
 					const isNamelessOrNoTime =
