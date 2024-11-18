@@ -7,7 +7,9 @@ describe("savedEvents router", () => {
 	describe("getSavedEvents", () => {
 		it("should return saved events with specified statuses", async () => {
 			const ctx = await createTestContext();
+			console.log("🚀 ~ it ~ ctx:", ctx);
 			const caller = createCaller(ctx);
+			console.log("🚀 ~ it ~ caller:", caller);
 
 			// Insert test saved events
 			await db.insert(savedEvents).values([
@@ -32,6 +34,7 @@ describe("savedEvents router", () => {
 			const result = await caller.savedEvents.getSavedEvents({
 				withStatuses: ["unprocessed"],
 			});
+			console.log("🚀 ~ it ~ result:", result);
 
 			expect(result).toHaveLength(1);
 			expect(result[0].status).toBe("unprocessed");

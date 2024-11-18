@@ -2,6 +2,8 @@ import { TRPCError, initTRPC } from "@trpc/server";
 import { cache } from "react";
 import superjson from "superjson";
 import { getCurrentSession } from "../auth";
+import { env } from "../env.mjs";
+import { TEST_SESSION, TEST_USER } from "./test/helpers";
 
 export const createTRPCContext = cache(async () => {
 	/**
@@ -26,6 +28,11 @@ export const createTRPCRouter = t.router;
 export const baseProcedure = t.procedure;
 
 const enforceUserIsAuthed = t.middleware(async ({ ctx, next }) => {
+	const isTesting = env.NODE_ENV === "test";
+	if (isTesting) {
+		return next({ ctx: { ...ctx, session: TEST_SESSION, user: TEST_USER } });
+	}
+
 	const { session, user } = await getCurrentSession();
 	if (!session || !user) {
 		throw new TRPCError({

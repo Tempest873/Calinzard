@@ -11,7 +11,7 @@ import {
 import { createCallerFactory } from "../init";
 import { appRouter } from "../routers/_app";
 
-const TEST_USER: User = {
+export const TEST_USER: User = {
 	id: 1,
 	email: "test@example.com",
 	name: "Test User",
