@@ -11,12 +11,4 @@ export const schedulesRouter = createTRPCRouter({
 			.where(eq(schedules.userId, user.id));
 		return allSchedules;
 	}),
-	getScheduleById: protectedProcedure
-		.input(scheduleIdSchema)
-		.query(async ({ input, ctx: { user } }) => {
-			const maybeSchedule = await db.query.schedules.findFirst({
-				where: and(eq(schedules.id, input.id), eq(schedules.userId, user.id)),
-			});
-			return maybeSchedule;
-		}),
 });
