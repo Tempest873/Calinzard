@@ -1,4 +1,4 @@
-import type { NewSuggestedEvent } from "@/lib/db/schema";
+import type { NewSuggestedEvent, SuggestedEvent } from "@/lib/db/schema";
 import type { Email } from "@/lib/db/schema/emails";
 import { env } from "@/lib/env.mjs";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
@@ -130,7 +130,9 @@ Ensure that your output strictly follows the format specified above, as it will 
 	return object;
 }
 
-export async function extractEventsFromEmail(email: Email) {
+export async function extractSuggestedEventsFromEmail(
+	email: Email,
+): Promise<SuggestedEvent[]> {
 	try {
 		const { content, ...metadata } = email;
 		if (!content) return [];

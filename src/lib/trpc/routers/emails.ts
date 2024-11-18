@@ -3,7 +3,7 @@ import { emails, selectEmailSchema } from "@/lib/db/schema/emails";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "../init";
-import { extractEventsFromEmail } from "@/lib/api/gmails/extractEventsFromEmail";
+import { extractSuggestedEventsFromEmail } from "@/lib/api/gmails/extractSuggestedEventsFromEmail";
 import { suggestedEvents } from "@/lib/db/schema/suggestedEvents";
 import { TRPCError } from "@trpc/server";
 
@@ -25,7 +25,7 @@ export const emailsRouter = createTRPCRouter({
 			});
 			return maybeEmail;
 		}),
-	extractEventsFromEmailById: protectedProcedure
+	extractSuggestedEventsFromEmailById: protectedProcedure
 		.input(z.object({ id: z.string() }))
 		.mutation(async ({ input: { id }, ctx: { user } }) => {
 			const maybeEmail = await db.query.emails.findFirst({
@@ -37,7 +37,7 @@ export const emailsRouter = createTRPCRouter({
 					message: "Email not found",
 				});
 			}
-			const extractedEvents = await extractEventsFromEmail(maybeEmail);
+			const extractedEvents = await extractSuggestedEventsFromEmail(maybeEmail);
 			if (extractedEvents.length > 0) {
 				await db
 					.insert(suggestedEvents)
@@ -52,14 +52,15 @@ export const emailsRouter = createTRPCRouter({
 				.where(eq(emails.id, id));
 			return extractedEvents;
 		}),
-	extractEventsFromEmail: protectedProcedure
+	extractSuggestedEventsFromEmail: protectedProcedure
 		.input(selectEmailSchema)
 		.mutation(async ({ input: email }) => {
-			const extractedEvents = await extractEventsFromEmail(email);
-			if (extractedEvents.length > 0) {
+			const extractedSuggestedEvents =
+				await extractSuggestedEventsFromEmail(email);
+			if (extractedSuggestedEvents.length > 0) {
 				await db
 					.insert(suggestedEvents)
-					.values(extractedEvents)
+					.values(extractedSuggestedEvents)
 					.onConflictDoNothing();
 			}
 			await db
@@ -68,6 +69,6 @@ export const emailsRouter = createTRPCRouter({
 					processedByEventExtractorAt: new Date(),
 				})
 				.where(eq(emails.id, email.id));
-			return extractedEvents;
+			return extractedSuggestedEvents;
 		}),
 });
