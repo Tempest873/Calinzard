@@ -3,10 +3,10 @@ import { usersTable } from "@/lib/db/schema";
 import { TRPCError } from "@trpc/server";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
-  cleanupDatabase,
-  createCaller,
-  createTestContext,
-} from "../../test/helpers";
+	cleanupDatabase,
+	createCaller,
+	createTestContext,
+} from "@/lib/trpc/test/helpers";
 
 describe("user router", () => {
 	beforeEach(async () => {
