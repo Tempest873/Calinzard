@@ -297,7 +297,7 @@ export function SuggestedEventsTable() {
 										) : (
 											<CheckIcon className="mr-2 h-4 w-4" />
 										)}
-										Accept All
+										Accept Selected
 									</Button>
 								</TooltipTrigger>
 								<TooltipContent>Accept all selected events</TooltipContent>
@@ -319,7 +319,7 @@ export function SuggestedEventsTable() {
 										) : (
 											<XIcon className="mr-2 h-4 w-4" />
 										)}
-										Reject All
+										Reject Selected
 									</Button>
 								</TooltipTrigger>
 								<TooltipContent>Reject all selected events</TooltipContent>

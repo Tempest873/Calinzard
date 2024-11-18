@@ -258,7 +258,7 @@ export function EmailsTable() {
 										) : (
 											<Wand2 className="mr-2 h-4 w-4" />
 										)}
-										Process All
+										Process Selected
 									</Button>
 								</TooltipTrigger>
 								<TooltipContent>
