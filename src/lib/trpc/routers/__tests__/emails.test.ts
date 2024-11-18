@@ -18,6 +18,7 @@ describe("emails router", () => {
 					content: "Content 1",
 					sender: "sender@test.com",
 					userId: ctx.user.id,
+					receivedAt: new Date(),
 					processedByEventExtractorAt: null,
 				},
 				{
@@ -26,6 +27,7 @@ describe("emails router", () => {
 					content: "Content 2",
 					sender: "sender@test.com",
 					userId: ctx.user.id,
+					receivedAt: new Date(),
 					processedByEventExtractorAt: new Date(),
 				},
 			]);
