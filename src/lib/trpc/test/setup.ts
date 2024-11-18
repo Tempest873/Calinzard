@@ -15,7 +15,7 @@ afterAll(dropAllTables);
 
 async function pushSchema() {
 	try {
-		await execAsync("bunx db:push", {
+		await execAsync("bun run db:push", {
 			env: {
 				...process.env,
 				DATABASE_URL: env.TEST_DATABASE_URL,
