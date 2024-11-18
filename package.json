@@ -17,7 +17,8 @@
 		"db:studio": "drizzle-kit studio",
 		"db:check": "drizzle-kit check",
 		"knip": "knip-bun",
-		"test": "NODE_ENV=test vitest"
+		"test": "NODE_ENV=test vitest",
+		"coverage": "NODE_ENV=test vitest run --coverage"
 	},
 	"dependencies": {
 		"@ai-sdk/google": "^0.0.55",
@@ -86,6 +87,8 @@
 		"@types/node": "^22.9.0",
 		"@types/react": "npm:types-react@rc",
 		"@types/react-dom": "npm:types-react-dom@rc",
+		"@vitest/coverage-v8": "^2.1.5",
+		"@vitest/ui": "^2.1.5",
 		"biome": "^0.3.3",
 		"dotenv": "^16.4.5",
 		"drizzle-kit": "^0.28.1",
