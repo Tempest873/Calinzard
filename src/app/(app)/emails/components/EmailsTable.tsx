@@ -52,6 +52,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 const columnHelper = createColumnHelper<Email>();
 
@@ -106,13 +107,24 @@ const columns = [
 		cell: ({ row }) => {
 			const email = row.original;
 			const utils = trpc.useUtils();
+			const router = useRouter();
 
 			const { mutate: processEmail, isPending } =
 				trpc.emails.extractEventsFromEmailById.useMutation({
 					onSuccess: async (extractedEvents) => {
 						await utils.emails.getUnprocessedEmails.invalidate();
-						toast.success(`Extracted ${extractedEvents.length} events!`, {
-							description: JSON.stringify(extractedEvents),
+						toast.success(`Extracted ${extractedEvents.length} events`, {
+							description: (
+								<div className="max-h-[200px] overflow-y-auto">
+									{extractedEvents.map((event) => (
+										<div key={event.id}>• {event.title}</div>
+									))}
+								</div>
+							),
+							action: {
+								label: "View Suggested Events",
+								onClick: () => router.push("/suggested-events"),
+							},
 						});
 					},
 					onError: (error) => {
@@ -171,6 +183,7 @@ const columns = [
 ];
 
 export function EmailsTable() {
+	const router = useRouter();
 	const { data: emails, isPending } =
 		trpc.emails.getUnprocessedEmails.useQuery();
 	const utils = trpc.useUtils();
@@ -183,18 +196,26 @@ export function EmailsTable() {
 			mutationFn: async (emails: Email[]) => {
 				const results = await Promise.all(
 					emails.map((email) => processEmail(email)),
-				);
+				).then((results) => results.flat());
 				return results;
 			},
 			onSuccess: async (results) => {
 				await utils.emails.getUnprocessedEmails.invalidate();
-				const totalEvents = results.reduce(
-					(acc, curr) => acc + (curr?.length || 0),
-					0,
-				);
-				toast.success(
-					`Extracted ${totalEvents} events from ${results.length} emails!`,
-				);
+				const totalEvents = results.length;
+
+				toast.success(`Extracted ${totalEvents} events`, {
+					description: (
+						<div className="max-h-[200px] overflow-y-auto">
+							{results.map((event) => (
+								<div key={event.id}>• {event.title}</div>
+							))}
+						</div>
+					),
+					action: {
+						label: "View Suggested Events",
+						onClick: () => router.push("/suggested-events"),
+					},
+				});
 			},
 			onError: (error) => {
 				toast.error("Failed to process some emails", {
