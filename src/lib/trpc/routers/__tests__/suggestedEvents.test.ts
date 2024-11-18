@@ -3,16 +3,11 @@ import { savedEvents, suggestedEvents } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
-	cleanupDatabase,
 	createCaller,
 	createTestContext,
 } from "../../test/helpers";
 
 describe("suggestedEvents router", () => {
-	beforeEach(async () => {
-		await cleanupDatabase();
-	});
-
 	describe("getSuggestedEvents", () => {
 		it("should return suggested events with specified statuses", async () => {
 			const ctx = await createTestContext();

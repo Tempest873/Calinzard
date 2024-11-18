@@ -2,7 +2,6 @@ import { getGmailsAfterDate } from "@/lib/api/gmails/getGmailsAfterDate";
 import { db } from "@/lib/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-	cleanupDatabase,
 	createCaller,
 	createTestContext,
 } from "../../test/helpers";
@@ -11,8 +10,7 @@ import {
 vi.mock("@/lib/api/gmails/getGmailsAfterDate");
 
 describe("gmail router", () => {
-	beforeEach(async () => {
-		await cleanupDatabase();
+	beforeEach(() => {
 		vi.clearAllMocks();
 	});
 

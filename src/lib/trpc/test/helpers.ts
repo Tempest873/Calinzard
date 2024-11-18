@@ -42,14 +42,4 @@ export async function createTestContext(
 	};
 }
 
-export async function cleanupDatabase() {
-	await db.transaction(async (tx) => {
-		await tx.delete(emails);
-		await tx.delete(savedEvents);
-		await tx.delete(suggestedEvents);
-		await tx.delete(schedules);
-		await tx.delete(usersTable);
-	});
-}
-
 export const createCaller = createCallerFactory(appRouter);

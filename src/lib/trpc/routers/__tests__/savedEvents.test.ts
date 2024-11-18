@@ -1,7 +1,6 @@
 import { expect, describe, it, beforeEach, vi } from "vitest";
 import {
 	createTestContext,
-	cleanupDatabase,
 	createCaller,
 } from "../../test/helpers";
 import { appRouter } from "../_app";
@@ -9,8 +8,7 @@ import { db } from "@/lib/db";
 import { savedEvents, suggestedEvents } from "@/lib/db/schema";
 
 describe("savedEvents router", () => {
-	beforeEach(async () => {
-		await cleanupDatabase();
+	beforeEach(() => {
 		vi.clearAllMocks();
 	});
 
