@@ -4,10 +4,6 @@ import { appRouter } from "../_app";
 import { TRPCError } from "@trpc/server";
 
 describe("auth router", () => {
-	beforeEach(() => {
-		vi.clearAllMocks();
-	});
-
 	describe("signOut", () => {
 		it("should successfully sign out", async () => {
 			const ctx = await createTestContext();

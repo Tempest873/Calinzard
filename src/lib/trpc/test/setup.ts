@@ -3,11 +3,15 @@ import { promisify } from "node:util";
 import { db } from "@/lib/db";
 import { sql } from "drizzle-orm";
 import { env } from "@/lib/env.mjs";
-import { beforeAll, afterEach, afterAll } from "vitest";
+import { beforeAll, beforeEach, afterEach, afterAll, vi } from "vitest";
 
 const execAsync = promisify(exec);
 
 beforeAll(pushSchema);
+
+beforeEach(() => {
+	vi.clearAllMocks();
+});
 
 afterEach(truncateAllTables);
 

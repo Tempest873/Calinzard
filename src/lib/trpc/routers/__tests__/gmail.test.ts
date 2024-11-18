@@ -1,19 +1,12 @@
 import { getGmailsAfterDate } from "@/lib/api/gmails/getGmailsAfterDate";
 import { db } from "@/lib/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
-	createCaller,
-	createTestContext,
-} from "../../test/helpers";
+import { createCaller, createTestContext } from "../../test/helpers";
 
 // Mock the Gmail API calls
 vi.mock("@/lib/api/gmails/getGmailsAfterDate");
 
 describe("gmail router", () => {
-	beforeEach(() => {
-		vi.clearAllMocks();
-	});
-
 	describe("insertGmailsAfterDateIntoDatabase", () => {
 		it("should fetch and insert new emails", async () => {
 			const ctx = await createTestContext();

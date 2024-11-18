@@ -1,17 +1,9 @@
-import { expect, describe, it, beforeEach, vi } from "vitest";
-import {
-	createTestContext,
-	createCaller,
-} from "../../test/helpers";
-import { appRouter } from "../_app";
 import { db } from "@/lib/db";
-import { savedEvents, suggestedEvents } from "@/lib/db/schema";
+import { savedEvents } from "@/lib/db/schema";
+import { describe, expect, it } from "vitest";
+import { createCaller, createTestContext } from "../../test/helpers";
 
 describe("savedEvents router", () => {
-	beforeEach(() => {
-		vi.clearAllMocks();
-	});
-
 	describe("getSavedEvents", () => {
 		it("should return saved events with specified statuses", async () => {
 			const ctx = await createTestContext();
