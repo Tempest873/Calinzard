@@ -6,4 +6,4 @@ import postgres from "postgres";
 const connectionString =
 	env.NODE_ENV === "test" ? env.TEST_DATABASE_URL : env.DATABASE_URL;
 const client = postgres(connectionString);
-export const db = drizzle(client, { schema, logger: true });
+export const db = drizzle(client, { schema });
