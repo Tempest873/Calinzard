@@ -32,27 +32,27 @@ async function pushSchema() {
 }
 
 async function truncateAllTables() {
-	const tables = await db.execute<{ table_name: string }>(sql`
-    SELECT table_name 
-    FROM information_schema.tables 
-    WHERE table_schema = 'public'
-    AND table_type = 'BASE TABLE';
-  `);
-
-	for (const table of tables) {
-		await db.execute(sql.raw(`TRUNCATE TABLE "${table.table_name}" CASCADE;`));
-	}
+	// Disable triggers and constraints temporarily
+	await db.execute(sql`DO $$ 
+		BEGIN 
+			EXECUTE (
+				SELECT 'TRUNCATE TABLE ' || string_agg(quote_ident(tablename), ', ') || ' RESTART IDENTITY CASCADE'
+				FROM pg_tables
+				WHERE schemaname = 'public'
+			);
+		END $$;
+	`);
 }
 
 async function dropAllTables() {
-	const tables = await db.execute<{ table_name: string }>(sql`
-    SELECT table_name 
-    FROM information_schema.tables 
-    WHERE table_schema = 'public'
-    AND table_type = 'BASE TABLE';
-  `);
-
-	for (const table of tables) {
-		await db.execute(sql.raw(`DROP TABLE IF EXISTS ${table.table_name}`));
-	}
+	// Drop all tables in a single statement, ignoring dependencies
+	await db.execute(sql`DO $$ 
+		BEGIN 
+			EXECUTE (
+				SELECT 'DROP TABLE IF EXISTS ' || string_agg(quote_ident(tablename), ', ') || ' CASCADE'
+				FROM pg_tables
+				WHERE schemaname = 'public'
+			);
+		END $$;
+	`);
 }
