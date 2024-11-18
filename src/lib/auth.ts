@@ -4,7 +4,7 @@ import {
 	encodeBase32LowerCaseNoPadding,
 	encodeHexLowerCase,
 } from "@oslojs/encoding";
-import { Google } from "arctic";
+import { Google, OAuth2RequestError } from "arctic";
 import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { cache } from "react";
@@ -61,6 +61,22 @@ export async function validateSessionToken(
 	if (Date.now() >= session.expiresAt.getTime()) {
 		await db.delete(sessionsTable).where(eq(sessionsTable.id, session.id));
 		return { session: null, user: null };
+	}
+	if (Date.now() >= session.googleAccessTokenExpiresAt.getTime()) {
+		if (!session.googleRefreshToken) {
+			await db.delete(sessionsTable).where(eq(sessionsTable.id, session.id));
+			return { session: null, user: null };
+		}
+		const newTokens = await google.refreshAccessToken(
+			session.googleRefreshToken,
+		);
+		await db
+			.update(sessionsTable)
+			.set({
+				googleAccessToken: newTokens.accessToken(),
+				googleAccessTokenExpiresAt: newTokens.accessTokenExpiresAt(),
+			})
+			.where(eq(sessionsTable.id, session.id));
 	}
 	if (Date.now() >= session.expiresAt.getTime() - 1000 * 60 * 60 * 24 * 15) {
 		session.expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 30);
