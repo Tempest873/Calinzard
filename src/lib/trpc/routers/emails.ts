@@ -8,7 +8,7 @@ import { suggestedEvents } from "@/lib/db/schema/suggestedEvents";
 import { TRPCError } from "@trpc/server";
 
 export const emailsRouter = createTRPCRouter({
-	getEmails: protectedProcedure.query(async ({ ctx: { user } }) => {
+	getUnprocessedEmails: protectedProcedure.query(async ({ ctx: { user } }) => {
 		const allEmails = await db
 			.select()
 			.from(emails)

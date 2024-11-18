@@ -110,7 +110,7 @@ const columns = [
 			const { mutate: processEmail, isPending } =
 				trpc.emails.extractEventsFromEmailById.useMutation({
 					onSuccess: async (extractedEvents) => {
-						await utils.emails.getEmails.invalidate();
+						await utils.emails.getUnprocessedEmails.invalidate();
 						toast.success(`Extracted ${extractedEvents.length} events!`, {
 							description: JSON.stringify(extractedEvents),
 						});
@@ -171,7 +171,8 @@ const columns = [
 ];
 
 export function EmailsTable() {
-	const { data: emails, isPending } = trpc.emails.getEmails.useQuery();
+	const { data: emails, isPending } =
+		trpc.emails.getUnprocessedEmails.useQuery();
 	const utils = trpc.useUtils();
 
 	const { mutateAsync: processEmail } =
@@ -186,7 +187,7 @@ export function EmailsTable() {
 				return results;
 			},
 			onSuccess: async (results) => {
-				await utils.emails.getEmails.invalidate();
+				await utils.emails.getUnprocessedEmails.invalidate();
 				const totalEvents = results.reduce(
 					(acc, curr) => acc + (curr?.length || 0),
 					0,

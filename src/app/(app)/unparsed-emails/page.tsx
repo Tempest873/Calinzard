@@ -2,7 +2,7 @@ import { HydrateClient, trpc } from "@/lib/trpc/server";
 import { EmailsTable } from "../emails/components/EmailsTable";
 
 export default async function Emails() {
-	void trpc.emails.getEmails.prefetch();
+	void trpc.emails.getUnprocessedEmails.prefetch();
 
 	return (
 		<HydrateClient>
