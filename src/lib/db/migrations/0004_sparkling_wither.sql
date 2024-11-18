@@ -1,0 +1,1 @@
+ALTER TABLE "emails" ALTER COLUMN "received_at" SET NOT NULL;

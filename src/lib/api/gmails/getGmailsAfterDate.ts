@@ -84,13 +84,15 @@ function parseEmail(email: gmail_v1.Schema$Message) {
 	const body = getMessageBody(email.payload);
 	// const links = scrapeHyperlinks(body);
 
+	if (!email.internalDate) {
+		throw new Error("No internal date found for email");
+	}
+
 	return {
 		...email,
 		subject: getHeader("Subject"),
 		from: getHeader("From"),
-		receivedAt: email.internalDate
-			? new Date(Number(email.internalDate))
-			: null,
+		receivedAt: new Date(Number(email.internalDate)),
 		content: body,
 		// links: JSON.stringify(links),
 	};
