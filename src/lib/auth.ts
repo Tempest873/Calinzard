@@ -58,11 +58,16 @@ export async function validateSessionToken(
 		return { session: null, user: null };
 	}
 	const { user, session } = result[0];
-	if (Date.now() >= session.expiresAt.getTime()) {
+
+	const isSessionExpired = Date.now() >= session.expiresAt.getTime();
+	if (isSessionExpired) {
 		await db.delete(sessionsTable).where(eq(sessionsTable.id, session.id));
 		return { session: null, user: null };
 	}
-	if (Date.now() >= session.googleAccessTokenExpiresAt.getTime()) {
+
+	const isGoogleAccessTokenExpired =
+		Date.now() >= session.googleAccessTokenExpiresAt.getTime();
+	if (isGoogleAccessTokenExpired) {
 		if (!session.googleRefreshToken) {
 			await db.delete(sessionsTable).where(eq(sessionsTable.id, session.id));
 			return { session: null, user: null };
@@ -78,7 +83,10 @@ export async function validateSessionToken(
 			})
 			.where(eq(sessionsTable.id, session.id));
 	}
-	if (Date.now() >= session.expiresAt.getTime() - 1000 * 60 * 60 * 24 * 15) {
+
+	const isSessionAboutToExpire =
+		Date.now() >= session.expiresAt.getTime() - 1000 * 60 * 60 * 24 * 15;
+	if (isSessionAboutToExpire) {
 		session.expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 30);
 		await db
 			.update(sessionsTable)
