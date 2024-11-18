@@ -1,6 +1,12 @@
 "use client";
-
 import { Button } from "@/components/ui/button";
+import {
+	Card,
+	CardHeader,
+	CardTitle,
+	CardContent,
+	CardFooter,
+} from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
 	DropdownMenu,
@@ -27,10 +33,10 @@ import {
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { Email } from "@/lib/db/schema/emails";
+import { SuggestedEvent } from "@/lib/db/schema/suggestedEvents";
 import { trpc } from "@/lib/trpc/client";
 import { useMutation } from "@tanstack/react-query";
 import {
-	type ColumnDef,
 	type ColumnFiltersState,
 	type SortingState,
 	type VisibilityState,
@@ -45,11 +51,13 @@ import {
 import { format } from "date-fns";
 import {
 	ArrowUpDown,
+	CalendarIcon,
 	ChevronDown,
 	Loader2,
 	MoreHorizontal,
 	Wand2,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -106,13 +114,14 @@ const columns = [
 		cell: ({ row }) => {
 			const email = row.original;
 			const utils = trpc.useUtils();
+			const router = useRouter();
 
 			const { mutate: processEmail, isPending } =
-				trpc.emails.extractEventsFromEmailById.useMutation({
+				trpc.emails.extractSuggestedEventsFromEmailById.useMutation({
 					onSuccess: async (extractedEvents) => {
-						await utils.emails.getEmails.invalidate();
-						toast.success(`Extracted ${extractedEvents.length} events!`, {
-							description: JSON.stringify(extractedEvents),
+						await utils.emails.getUnprocessedEmails.invalidate();
+						toast(<EventSummary events={extractedEvents} />, {
+							className: "p-0",
 						});
 					},
 					onError: (error) => {
@@ -171,36 +180,36 @@ const columns = [
 ];
 
 export function EmailsTable() {
-	const { data: emails, isPending } = trpc.emails.getEmails.useQuery();
+	const router = useRouter();
+	const { data: emails, isPending } =
+		trpc.emails.getUnprocessedEmails.useQuery();
 	const utils = trpc.useUtils();
 
-	const { mutateAsync: processEmail } =
-		trpc.emails.extractEventsFromEmail.useMutation();
+	const { mutateAsync: extractSuggestedEventsFromEmail } =
+		trpc.emails.extractSuggestedEventsFromEmail.useMutation();
 
-	const { mutate: bulkProcessEmails, isPending: isBulkProcessing } =
-		useMutation({
-			mutationFn: async (emails: Email[]) => {
-				const results = await Promise.all(
-					emails.map((email) => processEmail(email)),
-				);
-				return results;
-			},
-			onSuccess: async (results) => {
-				await utils.emails.getEmails.invalidate();
-				const totalEvents = results.reduce(
-					(acc, curr) => acc + (curr?.length || 0),
-					0,
-				);
-				toast.success(
-					`Extracted ${totalEvents} events from ${results.length} emails!`,
-				);
-			},
-			onError: (error) => {
-				toast.error("Failed to process some emails", {
-					description: error.message,
-				});
-			},
-		});
+	const {
+		mutate: bulkExtractSuggestedEventsFromEmails,
+		isPending: isBulkExtracting,
+	} = useMutation({
+		mutationFn: async (emails: Email[]) => {
+			const results = await Promise.all(
+				emails.map((email) => extractSuggestedEventsFromEmail(email)),
+			).then((results) => results.flat());
+			return results;
+		},
+		onSuccess: async (extractedEvents) => {
+			await utils.emails.getUnprocessedEmails.invalidate();
+			toast(<EventSummary events={extractedEvents} />, {
+				className: "p-0",
+			});
+		},
+		onError: (error) => {
+			toast.error("Failed to process some emails", {
+				description: error.message,
+			});
+		},
+	});
 
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -248,16 +257,18 @@ export function EmailsTable() {
 												selectedEmailIds.includes(email.id),
 											);
 											if (!selectedEmails) return;
-											return bulkProcessEmails(selectedEmails);
+											return bulkExtractSuggestedEventsFromEmails(
+												selectedEmails,
+											);
 										}}
-										disabled={isBulkProcessing}
+										disabled={isBulkExtracting}
 									>
-										{isBulkProcessing ? (
+										{isBulkExtracting ? (
 											<Loader2 className="h-4 w-4 animate-spin" />
 										) : (
 											<Wand2 className="mr-2 h-4 w-4" />
 										)}
-										Process All
+										Process Selected
 									</Button>
 								</TooltipTrigger>
 								<TooltipContent>
@@ -369,5 +380,44 @@ export function EmailsTable() {
 				</div>
 			</div>
 		</div>
+	);
+}
+
+function EventSummary({ events }: { events: SuggestedEvent[] }) {
+	const router = useRouter();
+
+	return (
+		<Card className="w-full">
+			<CardHeader>
+				<CardTitle className="text-sm">
+					{events.length} Event{events.length !== 1 ? "s" : ""} Extracted
+				</CardTitle>
+			</CardHeader>
+			<CardContent className="max-h-[200px] space-y-2 overflow-y-auto">
+				{events.map((event) => (
+					<div key={event.id} className="flex items-start gap-2">
+						<CalendarIcon className="mt-1 h-4 w-4 text-muted-foreground" />
+						<div>
+							<p className="font-medium">{event.title}</p>
+							<p className="text-muted-foreground text-sm">
+								{event.startTime
+									? format(new Date(event.startTime), "PPP 'at' p")
+									: "N/A"}
+							</p>
+						</div>
+					</div>
+				))}
+			</CardContent>
+			<CardFooter className="flex justify-end">
+				<Button
+					variant="secondary"
+					size="sm"
+					className="text-sm"
+					onClick={() => router.push("/suggested-events")}
+				>
+					View All Suggested Events
+				</Button>
+			</CardFooter>
+		</Card>
 	);
 }

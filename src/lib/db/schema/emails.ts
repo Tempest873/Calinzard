@@ -21,6 +21,8 @@ export const emails = pgTable("emails", {
 	// links: text("links").notNull(),
 	userId: integer("user_id").notNull(),
 
+	processedByEventExtractorAt: timestamp("processed_by_event_extractor_at"),
+
 	createdAt: timestamp("created_at").notNull().default(sql`now()`),
 	updatedAt: timestamp("updated_at").notNull().default(sql`now()`),
 });

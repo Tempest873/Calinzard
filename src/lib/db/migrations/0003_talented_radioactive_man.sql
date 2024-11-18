@@ -1,0 +1,1 @@
+ALTER TABLE "emails" ADD COLUMN "processed_by_event_extractor_at" timestamp;

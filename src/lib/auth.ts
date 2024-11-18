@@ -4,7 +4,7 @@ import {
 	encodeBase32LowerCaseNoPadding,
 	encodeHexLowerCase,
 } from "@oslojs/encoding";
-import { Google } from "arctic";
+import { Google, OAuth2RequestError } from "arctic";
 import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { cache } from "react";
@@ -58,11 +58,35 @@ export async function validateSessionToken(
 		return { session: null, user: null };
 	}
 	const { user, session } = result[0];
-	if (Date.now() >= session.expiresAt.getTime()) {
+
+	const isSessionExpired = Date.now() >= session.expiresAt.getTime();
+	if (isSessionExpired) {
 		await db.delete(sessionsTable).where(eq(sessionsTable.id, session.id));
 		return { session: null, user: null };
 	}
-	if (Date.now() >= session.expiresAt.getTime() - 1000 * 60 * 60 * 24 * 15) {
+
+	const isGoogleAccessTokenExpired =
+		Date.now() >= session.googleAccessTokenExpiresAt.getTime();
+	if (isGoogleAccessTokenExpired) {
+		if (!session.googleRefreshToken) {
+			await db.delete(sessionsTable).where(eq(sessionsTable.id, session.id));
+			return { session: null, user: null };
+		}
+		const newTokens = await google.refreshAccessToken(
+			session.googleRefreshToken,
+		);
+		await db
+			.update(sessionsTable)
+			.set({
+				googleAccessToken: newTokens.accessToken(),
+				googleAccessTokenExpiresAt: newTokens.accessTokenExpiresAt(),
+			})
+			.where(eq(sessionsTable.id, session.id));
+	}
+
+	const isSessionAboutToExpire =
+		Date.now() >= session.expiresAt.getTime() - 1000 * 60 * 60 * 24 * 15;
+	if (isSessionAboutToExpire) {
 		session.expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 30);
 		await db
 			.update(sessionsTable)

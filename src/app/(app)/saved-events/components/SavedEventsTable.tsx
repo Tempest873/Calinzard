@@ -283,7 +283,7 @@ export function SavedEventsTable() {
 										) : (
 											<CheckIcon className="mr-2 h-4 w-4" />
 										)}
-										Export All
+										Export Selected
 									</Button>
 								</TooltipTrigger>
 								<TooltipContent>Export all selected events</TooltipContent>
