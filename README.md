@@ -73,10 +73,16 @@ sudo service postgresql start
 # Connect to PostgreSQL
 psql postgres
 
-# Create test user and database
-CREATE USER "user" WITH PASSWORD 'pass';
-ALTER USER "user" CREATEDB;
-CREATE DATABASE calinzard_test OWNER "user";
+# Create test database and user (run these commands in psql)
+CREATE DATABASE vitest_db;
+CREATE USER "user" WITH PASSWORD 'password';
+GRANT ALL PRIVILEGES ON DATABASE vitest_db TO "user";
+```
+
+4. Verify connection:
+```bash
+psql -U user -d vitest_db -h localhost
+# When prompted, enter the password: password
 ```
 
 ### Running Tests
