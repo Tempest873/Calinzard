@@ -1,6 +1,6 @@
 import { db } from "@/lib/db/index";
 import { emails, selectEmailSchema } from "@/lib/db/schema/emails";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "../init";
 import { extractEventsFromEmail } from "@/lib/api/gmails/extractEventsFromEmail";
@@ -12,7 +12,12 @@ export const emailsRouter = createTRPCRouter({
 		const allEmails = await db
 			.select()
 			.from(emails)
-			.where(eq(emails.userId, user.id));
+			.where(
+				and(
+					eq(emails.userId, user.id),
+					isNull(emails.processedByEventExtractorAt),
+				),
+			);
 		return allEmails;
 	}),
 	getEmailById: protectedProcedure
