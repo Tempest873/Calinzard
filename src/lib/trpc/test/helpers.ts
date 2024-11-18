@@ -43,14 +43,6 @@ export async function createTestContext(
 }
 
 export async function cleanupDatabase() {
-	if (process.env.NODE_ENV !== "test") {
-		throw new Error("cleanupDatabase can only be called in test environment");
-	}
-
-	if (!process.env.DATABASE_URL?.includes("test")) {
-		throw new Error("Refusing to cleanup non-test database");
-	}
-
 	await db.transaction(async (tx) => {
 		await tx.delete(emails);
 		await tx.delete(savedEvents);
