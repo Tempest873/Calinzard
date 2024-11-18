@@ -2,10 +2,7 @@ import { db } from "@/lib/db";
 import { emails } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
-import {
-	createCaller,
-	createTestContext,
-} from "../../test/helpers";
+import { createCaller, createTestContext } from "../../test/helpers";
 
 describe("emails router", () => {
 	describe("getUnprocessedEmails", () => {
@@ -52,6 +49,7 @@ describe("emails router", () => {
 				sender: "sender@test.com",
 				userId: ctx.user.id,
 				processedByEventExtractorAt: null,
+				receivedAt: new Date(),
 			});
 
 			const result = await caller.emails.extractSuggestedEventsFromEmailById({
