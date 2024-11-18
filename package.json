@@ -17,7 +17,7 @@
 		"db:studio": "drizzle-kit studio",
 		"db:check": "drizzle-kit check",
 		"knip": "knip-bun",
-		"test": "vitest"
+		"test": "NODE_ENV=test vitest"
 	},
 	"dependencies": {
 		"@ai-sdk/google": "^0.0.55",
