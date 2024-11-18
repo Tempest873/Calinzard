@@ -2,7 +2,7 @@ import { exec } from "node:child_process";
 import { promisify } from "node:util";
 import { db } from "@/lib/db";
 import { sql } from "drizzle-orm";
-import { testEnv } from "./testEnv";
+import { env } from "@/lib/env.mjs";
 
 const execAsync = promisify(exec);
 
@@ -17,7 +17,7 @@ async function pushSchema() {
 		await execAsync("bunx db:push", {
 			env: {
 				...process.env,
-				DATABASE_URL: testEnv.TEST_DATABASE_URL,
+				DATABASE_URL: env.TEST_DATABASE_URL,
 			},
 		});
 	} catch (error) {
