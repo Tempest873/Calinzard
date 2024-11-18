@@ -1,6 +1,14 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -22,14 +30,36 @@ export default function SignInPage() {
 				</div>
 			</div>
 			<div className="lg:p-8">
-				<div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
-					<div className="flex flex-col space-y-2 text-center">
-						<h1 className="font-semibold text-2xl tracking-tight">
-							Login with Google
-						</h1>
-					</div>
-					<UserAuthForm />
-				</div>
+				<Card>
+					<CardHeader className="space-y-1">
+						<CardTitle className="text-2xl text-center">Welcome back</CardTitle>
+						<CardDescription className="text-center">
+							Sign in to your account to continue
+						</CardDescription>
+					</CardHeader>
+					<CardContent className="grid gap-4">
+						<UserAuthForm />
+					</CardContent>
+					<CardFooter className="flex flex-col gap-4 text-sm text-muted-foreground">
+						<div className="text-center text-sm">
+							By continuing, you agree to our{" "}
+							<a
+								href="/terms"
+								className="underline underline-offset-4 hover:text-primary"
+							>
+								Terms of Service
+							</a>{" "}
+							and{" "}
+							<a
+								href="/privacy"
+								className="underline underline-offset-4 hover:text-primary"
+							>
+								Privacy Policy
+							</a>
+							.
+						</div>
+					</CardFooter>
+				</Card>
 			</div>
 		</div>
 	);
@@ -44,22 +74,24 @@ function UserAuthForm() {
 	}, []);
 
 	return (
-		<main className="grid gap-6">
+		<div className="grid gap-2">
 			<Button
 				variant="outline"
+				className="w-full"
 				onClick={(e) => {
 					e.preventDefault();
 					setIsPending(true);
 					router.push("/login/google");
 				}}
+				disabled={isPending}
 			>
 				{isPending ? (
 					<Loader2 className="mr-2 h-4 w-4 animate-spin" />
 				) : (
 					<Google className="mr-2 h-4 w-4" />
-				)}{" "}
-				Google
+				)}
+				Continue with Google
 			</Button>
-		</main>
+		</div>
 	);
 }
