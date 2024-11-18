@@ -9,16 +9,13 @@ import { TRPCError } from "@trpc/server";
 
 export const emailsRouter = createTRPCRouter({
 	getUnprocessedEmails: protectedProcedure.query(async ({ ctx: { user } }) => {
-		const allEmails = await db
-			.select()
-			.from(emails)
-			.where(
-				and(
-					eq(emails.userId, user.id),
-					isNull(emails.processedByEventExtractorAt),
-				),
-			);
-		return allEmails;
+		const allUnprocessedEmails = await db.query.emails.findMany({
+			where: and(
+				eq(emails.userId, user.id),
+				isNull(emails.processedByEventExtractorAt),
+			),
+		});
+		return allUnprocessedEmails;
 	}),
 	getEmailById: protectedProcedure
 		.input(z.object({ id: z.string() }))
