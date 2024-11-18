@@ -45,6 +45,54 @@ In today's fast-paced academic environment, students are inundated with emails a
 
 This tech stack enables Calinzard to process complex data swiftly while providing a seamless user experience.
 
+## Testing
+
+### Setting up the test environment
+
+1. Install PostgreSQL locally if you haven't already:
+```bash
+# For macOS using Homebrew
+brew install postgresql@14
+
+# For Ubuntu/Debian
+sudo apt-get update
+sudo apt-get install postgresql-14
+```
+
+2. Start PostgreSQL service:
+```bash
+# For macOS
+brew services start postgresql@14
+
+# For Ubuntu/Debian
+sudo service postgresql start
+```
+
+3. Create test database and user:
+```bash
+# Connect to PostgreSQL
+psql postgres
+
+# Create test user and database
+CREATE USER "user" WITH PASSWORD 'pass';
+ALTER USER "user" CREATEDB;
+CREATE DATABASE calinzard_test OWNER "user";
+```
+
+### Running Tests
+
+Once your test database is set up, you can run the test suite:
+
+```bash
+bun run test
+```
+
+This will execute all tests using Vitest. The test suite includes:
+- Email processing and extraction tests
+- Gmail API integration tests
+- Database operations tests
+- tRPC router functionality tests
+
 ## What's next for Calinzard
 
 Our vision for Calinzard extends beyond individual calendar management:
