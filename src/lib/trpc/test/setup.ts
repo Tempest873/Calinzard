@@ -1,9 +1,9 @@
 import { exec } from "node:child_process";
 import { promisify } from "node:util";
 import { db } from "@/lib/db";
-import { sql } from "drizzle-orm";
 import { env } from "@/lib/env.mjs";
-import { beforeAll, beforeEach, afterEach, afterAll, vi } from "vitest";
+import { sql } from "drizzle-orm";
+import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 
 const execAsync = promisify(exec);
 
@@ -56,3 +56,13 @@ async function dropAllTables() {
 		END $$;
 	`);
 }
+
+vi.mock("next/headers", () => ({
+	cookies: vi.fn(() => ({
+		get: vi.fn(),
+		getAll: vi.fn(),
+		set: vi.fn(),
+		delete: vi.fn(),
+		has: vi.fn(),
+	})),
+}));
