@@ -16,7 +16,8 @@
 		"db:push": "drizzle-kit push",
 		"db:studio": "drizzle-kit studio",
 		"db:check": "drizzle-kit check",
-		"knip": "knip-bun"
+		"knip": "knip-bun",
+		"test": "vitest"
 	},
 	"dependencies": {
 		"@ai-sdk/google": "^0.0.55",
