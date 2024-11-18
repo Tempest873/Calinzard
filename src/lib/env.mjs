@@ -8,6 +8,7 @@ export const env = createEnv({
 			.enum(["development", "test", "production"])
 			.default("development"),
 		DATABASE_URL: z.string().min(1),
+		TEST_DATABASE_URL: z.string().min(1),
 		GOOGLE_CLIENT_ID: z.string().min(1),
 		GOOGLE_CLIENT_SECRET: z.string().min(1),
 		GOOGLE_GENERATIVE_AI_API_KEY: z.string().min(1),
