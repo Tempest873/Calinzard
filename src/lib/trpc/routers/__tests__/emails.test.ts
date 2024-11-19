@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { emails } from "@/lib/db/schema";
+import { type Email, emails } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createCaller, createTestContext } from "../../test/helpers";
@@ -10,10 +10,9 @@ describe("emails router", () => {
 			const ctx = await createTestContext();
 			const caller = createCaller(ctx);
 
-			// Insert test emails
+			// Insert test emails with all required fields
 			await db.insert(emails).values([
 				{
-					id: "test-1",
 					subject: "Test Email 1",
 					content: "Content 1",
 					sender: "sender@test.com",
@@ -22,7 +21,6 @@ describe("emails router", () => {
 					processedByEventExtractorAt: null,
 				},
 				{
-					id: "test-2",
 					subject: "Test Email 2",
 					content: "Content 2",
 					sender: "sender@test.com",
@@ -45,7 +43,6 @@ describe("emails router", () => {
 
 			// Insert test email
 			await db.insert(emails).values({
-				id: "test-1",
 				subject: "Meeting Tomorrow",
 				content: "Let's meet tomorrow at 2 PM",
 				sender: "sender@test.com",
@@ -75,11 +72,12 @@ describe("emails router", () => {
 
 			// Insert test email
 			await db.insert(emails).values({
-				id: "email-1",
 				subject: "Test Email",
 				content: "Test Content",
 				sender: "test@example.com",
 				userId: ctx.user.id,
+				receivedAt: new Date(),
+				processedByEventExtractorAt: null,
 			});
 
 			const result = await caller.emails.getEmailById({
@@ -96,11 +94,12 @@ describe("emails router", () => {
 
 			// Insert test email with different userId
 			await db.insert(emails).values({
-				id: "email-1",
 				subject: "Test Email",
 				content: "Test Content",
 				sender: "test@example.com",
-				userId: 999, // Different user
+				userId: 999,
+				receivedAt: new Date(),
+				processedByEventExtractorAt: null,
 			});
 
 			const result = await caller.emails.getEmailById({
@@ -116,14 +115,18 @@ describe("emails router", () => {
 			const ctx = await createTestContext();
 			const caller = createCaller(ctx);
 
+			const now = new Date();
 			const testEmail = {
 				id: "email-1",
 				subject: "Meeting Tomorrow",
 				content: "Let's meet tomorrow at 2 PM",
 				sender: "test@example.com",
 				userId: ctx.user.id,
+				receivedAt: now,
 				processedByEventExtractorAt: null,
-			};
+				createdAt: now,
+				updatedAt: now,
+			} satisfies Email;
 
 			const result =
 				await caller.emails.extractSuggestedEventsFromEmail(testEmail);
