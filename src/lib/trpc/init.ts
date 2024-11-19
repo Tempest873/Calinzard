@@ -2,19 +2,12 @@ import { TRPCError, initTRPC } from "@trpc/server";
 import { cache } from "react";
 import superjson from "superjson";
 import { getCurrentSession } from "../auth";
-import { env } from "../env.mjs";
-import { TEST_SESSION, TEST_USER } from "./test/helpers";
-
-const isTesting = env.NODE_ENV === "test";
 
 export const createTRPCContext = cache(async () => {
 	/**
 	 * @see: https://trpc.io/docs/server/context
 	 */
 	const { session, user } = await getCurrentSession();
-	if (isTesting) {
-		return { session: TEST_SESSION, user: TEST_USER };
-	}
 	return { session, user };
 });
 
