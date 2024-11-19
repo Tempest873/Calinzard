@@ -32,29 +32,34 @@ async function pushSchema() {
 }
 
 async function truncateAllTables() {
-	// Disable triggers and constraints temporarily
-	await db.execute(sql`DO $$ 
-		BEGIN 
-			EXECUTE (
-				SELECT 'TRUNCATE TABLE ' || string_agg(quote_ident(tablename), ', ') || ' RESTART IDENTITY CASCADE'
-				FROM pg_tables
-				WHERE schemaname = 'public'
-			);
-		END $$;
-	`);
+	const tableSchema = db._.schema;
+	if (!tableSchema) {
+		throw new Error("Table schema not found");
+	}
+	const queries = Object.values(tableSchema).map((table) => {
+		return sql.raw(`TRUNCATE TABLE ${table.dbName} CASCADE;`);
+	});
+
+	await db.transaction(async (tx) => {
+		for (const query of queries) {
+			await tx.execute(query);
+		}
+	});
 }
 
 async function dropAllTables() {
-	// Drop all tables in a single statement, ignoring dependencies
-	await db.execute(sql`DO $$ 
-		BEGIN 
-			EXECUTE (
-				SELECT 'DROP TABLE IF EXISTS ' || string_agg(quote_ident(tablename), ', ') || ' CASCADE'
-				FROM pg_tables
-				WHERE schemaname = 'public'
-			);
-		END $$;
-	`);
+	const tableSchema = db._.schema;
+	if (!tableSchema) {
+		throw new Error("Table schema not found");
+	}
+	const queries = Object.values(tableSchema).map((table) => {
+		return sql.raw(`DROP TABLE IF EXISTS ${table.dbName} CASCADE;`);
+	});
+	await db.transaction(async (tx) => {
+		for (const query of queries) {
+			await tx.execute(query);
+		}
+	});
 }
 
 vi.mock("next/headers", () => ({
