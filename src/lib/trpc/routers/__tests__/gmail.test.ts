@@ -19,9 +19,8 @@ describe("gmail router", () => {
 					content: "Test Content",
 					from: "sender@test.com",
 					receivedAt: new Date(),
-					links: ["https://test.com"],
 				},
-			];
+			] satisfies Awaited<ReturnType<typeof getGmailsAfterDate>>;
 
 			// Mock the Gmail API response
 			vi.mocked(getGmailsAfterDate).mockResolvedValueOnce(mockEmails);
