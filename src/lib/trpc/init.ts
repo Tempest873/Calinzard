@@ -36,7 +36,7 @@ const enforceUserIsAuthed = t.middleware(async ({ ctx, next }) => {
 		});
 	}
 
-	return next({ ctx });
+	return next({ ctx: { ...ctx, user: ctx.user, session: ctx.session } });
 });
 
 export const protectedProcedure = t.procedure.use(enforceUserIsAuthed);
