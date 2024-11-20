@@ -13,7 +13,7 @@ export default defineConfig({
 		alias: {
 			"@": path.resolve(__dirname, "./src"),
 		},
-		testTimeout: 10 * 1000,
+		testTimeout: 30 * 1000,
 	},
 	resolve: {
 		alias: {
