@@ -8,6 +8,7 @@ import { generateObject, JSONParseError, TypeValidationError } from "ai";
 import { parseDate } from "chrono-node";
 import { z } from "zod";
 import { encode, decode } from "gpt-tokenizer";
+import { format } from "date-fns";
 
 const API_TOKEN_LIMIT = 12_000;
 
@@ -59,7 +60,9 @@ You will be given an email with metadata and content. Your task is to read the c
 
 Here is the email metadata:
 <email_metadata>
-${JSON.stringify(metadata)}
+Subject: ${metadata.subject}
+Sender: ${metadata.sender}
+Received At: ${format(metadata.receivedAt, "MMM d, yyyy 'at' h:mm a")}
 </email_metadata>
 
 And here is the email content:
