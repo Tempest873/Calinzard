@@ -2,14 +2,14 @@ import type { NewSuggestedEvent, SuggestedEvent } from "@/lib/db/schema";
 import type { Email } from "@/lib/db/schema/emails";
 import { env } from "@/lib/env";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
-import { createOpenAI as createGroq } from "@ai-sdk/openai";
+import { createOpenAI as createGroq, createOpenAI } from "@ai-sdk/openai";
 import { TRPCError } from "@trpc/server";
 import { generateObject, JSONParseError, TypeValidationError } from "ai";
 import { parseDate } from "chrono-node";
 import { z } from "zod";
 import { encode, decode } from "gpt-tokenizer";
 
-const API_TOKEN_LIMIT = 1_000_000;
+const API_TOKEN_LIMIT = 16_000;
 
 const groq = createGroq({
 	baseURL: "https://api.groq.com/openai/v1",
@@ -18,6 +18,10 @@ const groq = createGroq({
 
 const google = createGoogleGenerativeAI({
 	apiKey: env.GOOGLE_GENERATIVE_AI_API_KEY,
+});
+
+const openAI = createOpenAI({
+	apiKey: env.OPENAI_API_KEY,
 });
 
 function splitContentIntoChunks({
@@ -113,7 +117,7 @@ Ensure that your output strictly follows the format specified above, as it will 
 `;
 
 	const { object } = await generateObject({
-		model: google("gemini-1.5-flash-latest"),
+		model: openAI("gpt-3.5-turbo"),
 		output: "array",
 		schema: z.object({
 			title: z.string(),
