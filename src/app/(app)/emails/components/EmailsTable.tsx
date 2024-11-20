@@ -33,7 +33,7 @@ import {
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { Email } from "@/lib/db/schema/emails";
-import { SuggestedEvent } from "@/lib/db/schema/suggestedEvents";
+import type { SuggestedEvent } from "@/lib/db/schema/suggestedEvents";
 import { trpc } from "@/lib/trpc/client";
 import { useMutation } from "@tanstack/react-query";
 import {
@@ -356,7 +356,7 @@ export function EmailsTable() {
 				</Table>
 			</div>
 			<div className="flex items-center justify-end space-x-2 py-4">
-				<div className="flex-1 text-sm text-muted-foreground">
+				<div className="flex-1 text-muted-foreground text-sm">
 					{table.getFilteredSelectedRowModel().rows.length} of{" "}
 					{table.getFilteredRowModel().rows.length} row(s) selected.
 				</div>

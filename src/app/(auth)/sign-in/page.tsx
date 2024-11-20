@@ -32,7 +32,7 @@ export default function SignInPage() {
 			<div className="lg:p-8">
 				<Card>
 					<CardHeader className="space-y-1">
-						<CardTitle className="text-2xl text-center">Welcome back</CardTitle>
+						<CardTitle className="text-center text-2xl">Welcome back</CardTitle>
 						<CardDescription className="text-center">
 							Sign in to your account to continue
 						</CardDescription>
@@ -40,7 +40,7 @@ export default function SignInPage() {
 					<CardContent className="grid gap-4">
 						<UserAuthForm />
 					</CardContent>
-					<CardFooter className="flex flex-col gap-4 text-sm text-muted-foreground">
+					<CardFooter className="flex flex-col gap-4 text-muted-foreground text-sm">
 						<div className="text-center text-sm">
 							By continuing, you agree to our{" "}
 							<a
