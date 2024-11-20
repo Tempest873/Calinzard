@@ -1,6 +1,6 @@
 import type { RouterOutputs } from "@/lib/trpc/routers/_app";
 import { nanoid } from "@/lib/utils";
-import { sql } from "drizzle-orm";
+import { InferSelectModel, sql } from "drizzle-orm";
 import {
 	integer,
 	pgTable,
@@ -39,5 +39,4 @@ export const selectEmailSchema = z.object({
 	updatedAt: z.date(),
 });
 
-// this type infers the return from getEmails() - meaning it will include any joins
-export type CompleteEmail = RouterOutputs["emails"]["getEmails"][number];
+export type Email = InferSelectModel<typeof emails>;
