@@ -9,7 +9,7 @@ import { parseDate } from "chrono-node";
 import { z } from "zod";
 import { encode, decode } from "gpt-tokenizer";
 
-const API_TOKEN_LIMIT = 16_000;
+const API_TOKEN_LIMIT = 12_000;
 
 const groq = createGroq({
 	baseURL: "https://api.groq.com/openai/v1",
