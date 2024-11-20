@@ -2,10 +2,7 @@ import { db } from "@/lib/db";
 import { savedEvents, suggestedEvents } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
-import {
-	createCaller,
-	createTestContext,
-} from "../../test/helpers";
+import { createCaller, createTestContext } from "../../test/helpers";
 
 describe("suggestedEvents router", () => {
 	describe("getSuggestedEvents", () => {
