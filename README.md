@@ -36,7 +36,7 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 In today's fast-paced academic environment, students are inundated with emails about meetings, workshops, study groups, and extracurricular activities. Managing this constant influx of information is not just time-consuming—it's a bottleneck to campus engagement. Calinzard was born from a vision to revolutionize how students interact with their educational ecosystem, transforming email overload into streamlined opportunity.
 
 ## How we built it
-- Next.js 14 with React for a dynamic, responsive frontend
+- Next.js 15 with React for a dynamic, responsive frontend
 - tRPC and TanStack Query for end-to-end typesafe data management
 - Supabase for real-time database capabilities and authentication
 - Vercel AI SDK integrated with Llama 3.1 8B for powerful, efficient text analysis
@@ -45,7 +45,73 @@ In today's fast-paced academic environment, students are inundated with emails a
 
 This tech stack enables Calinzard to process complex data swiftly while providing a seamless user experience.
 
+## What's next for Calinzard
+
+Our vision for Calinzard extends beyond individual calendar management:
+
+1. Developing a recommendation system for academic events based on a student's major and interests.
+2. Creating a collaborative platform for student organizations to share and manage events.
+3. Implementing image processing to extract event details from posters or flyers attached to emails.
+4. Expanding our calendar integration to support platforms beyond Google Calendar.
+5. Refining our AI model to improve accuracy and handle more complex event descriptions.
+
+Calinzard is poised to become an indispensable tool in higher education, streamlining time management for students. We envision it as a central hub for campus event scheduling, with future features like event recommendations and shared calendars for student organizations. We can't wait to see how it transforms the way students manage their time and engage with their communities!
+
+## Project Structure
+
+```
+src/
+├── app/                    # Next.js app directory
+│   ├── (app)/             # App-related routes and components
+│   ├── api/               # API routes
+│   └── components/        # Shared React components
+├── lib/                   # Core library code
+│   ├── api/              # API-related functionality
+│   ├── trpc/             # tRPC router definitions
+│   └── utils/            # Shared utilities
+└── types/                # TypeScript type definitions
+```
+
+## Development Guide
+
+### Environment Setup
+
+1. Copy the example environment file:
+
+```bash
+cp .env.example .env
+```
+
+2. Fill in the required environment variables in the `.env` file
+
+3. Install dependencies:
+```bash
+bun install
+```
+
+4. Start the development server:
+```bash
+bun dev
+```
+
+### Adding New Features
+
+1. Create a new branch:
+```bash
+git checkout -b feature/your-feature-name
+```
+
+2. Follow the established code structure:
+- Place new components in `src/app/components`
+- Add new API routes in `src/app/api`
+- Define new tRPC procedures in `src/lib/trpc/routers`
+
+3. Write tests for your changes
+4. Submit a pull request
+
 ## Testing
+
+The project uses Vitest for testing. Test files are located next to the files they test with the naming pattern `*.test.ts`.
 
 ### Setting up the test environment
 
@@ -103,87 +169,15 @@ This will execute all tests using Vitest. The test suite includes:
 - Database operations tests
 - tRPC router functionality tests
 
-## What's next for Calinzard
 
-Our vision for Calinzard extends beyond individual calendar management:
-
-1. Developing a recommendation system for academic events based on a student's major and interests.
-2. Creating a collaborative platform for student organizations to share and manage events.
-3. Implementing image processing to extract event details from posters or flyers attached to emails.
-4. Expanding our calendar integration to support platforms beyond Google Calendar.
-5. Refining our AI model to improve accuracy and handle more complex event descriptions.
-
-Calinzard is poised to become an indispensable tool in higher education, streamlining time management for students. We envision it as a central hub for campus event scheduling, with future features like event recommendations and shared calendars for student organizations. We can't wait to see how it transforms the way students manage their time and engage with their communities!
-
-## Project Structure
-
-```
-src/
-├── app/                    # Next.js app directory
-│   ├── (auth)/            # Authentication-related routes
-│   ├── api/               # API routes
-│   └── components/        # Shared React components
-├── lib/                   # Core library code
-│   ├── auth/             # Authentication utilities
-│   ├── email/            # Email processing logic
-│   ├── trpc/             # tRPC router definitions
-│   └── utils/            # Shared utilities
-└── types/                # TypeScript type definitions
-```
-
-## Development Guide
-
-### Environment Setup
-
-1. Copy the example environment file:
-```bash
-cp .env.example .env
-```
-
-2. Fill in the required environment variables:
-```env
-DATABASE_URL=postgresql://user:password@localhost:5432/calinzard
-GOOGLE_CLIENT_ID=your_client_id
-GOOGLE_CLIENT_SECRET=your_client_secret
-NEXTAUTH_SECRET=your_secret
-```
-
-3. Install dependencies:
-```bash
-bun install
-```
-
-4. Start the development server:
-```bash
-bun dev
-```
-
-### Adding New Features
-
-1. Create a new branch:
-```bash
-git checkout -b feature/your-feature-name
-```
-
-2. Follow the established code structure:
-- Place new components in `src/app/components`
-- Add new API routes in `src/app/api`
-- Define new tRPC procedures in `src/lib/trpc/routers`
-
-3. Write tests for your changes (see Testing Guide below)
-
-4. Submit a pull request
-
-## Testing Guide
-
-### Adding New Tests
+### Writing Tests
 
 1. Backend Service Tests
-- Create test files in the `__tests__` directory next to the file being tested
+- Create test files next to the file being tested
 - Follow the naming convention: `[feature].test.ts`
 - Import test utilities from `src/lib/trpc/test/setup.ts`
 
-Example of adding a new email processing test:
+Example of a test:
 
 ```typescript
 import { describe, it, expect } from 'vitest';
@@ -207,44 +201,21 @@ describe('Email Processing', () => {
 });
 ```
 
-2. Frontend Component Tests
-- Place component tests in `__tests__` directory within the component's directory
-- Use React Testing Library for component testing
-
-Example of adding a component test:
-
-```typescript
-import { render, screen } from '@testing-library/react';
-import { EventCard } from '../EventCard';
-
-describe('EventCard', () => {
-  it('renders event details correctly', () => {
-    render(<EventCard 
-      title="Team Meeting"
-      datetime={new Date()}
-      location="Room 101"
-    />);
-    
-    expect(screen.getByText('Team Meeting')).toBeInTheDocument();
-  });
-});
-```
-
 ### Continuous Integration
 
-Our CI pipeline automatically runs tests on pull requests:
+Our CI pipeline automatically runs:
 
 1. Unit tests and integration tests
 2. Type checking
 3. Linting
 4. Build verification
 
-Ensure all tests pass locally before pushing:
+Run checks locally before pushing:
 ```bash
 bun run test        # Run all tests
 bun run test:watch  # Run tests in watch mode
+bun run format      # Run formatting
 bun run lint        # Run linting
-bun run type-check  # Run type checking
 ```
 
 ## Deployment
@@ -264,18 +235,6 @@ vercel link
 vercel deploy --prod
 ```
 
-### Database Migration
-
-1. Generate a new migration:
-```bash
-bun prisma migrate dev --name your_migration_name
-```
-
-2. Apply migrations in production:
-```bash
-bun prisma migrate deploy
-```
-
 ## Contributing
 
 1. Fork the repository
@@ -290,10 +249,3 @@ Please ensure your PR:
 - Follows the established code style
 - Includes a clear description of changes
 
-## Documentation
-
-Additional documentation can be found in the following locations:
-- `/docs` - Detailed technical documentation
-- Component documentation in respective component directories
-- API documentation in router files
-- Type documentation in type definition files
