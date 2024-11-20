@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
-import { emails } from "@/lib/db/schema";
+import { type Email, emails } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { createCaller, createTestContext } from "../../test/helpers";
 
 describe("emails router", () => {
@@ -10,31 +10,60 @@ describe("emails router", () => {
 			const ctx = await createTestContext();
 			const caller = createCaller(ctx);
 
-			// Insert test emails
-			await db.insert(emails).values([
+			const now = new Date();
+			const testEmails = [
 				{
-					id: "test-1",
+					id: "unprocessed-1",
 					subject: "Test Email 1",
 					content: "Content 1",
 					sender: "sender@test.com",
 					userId: ctx.user.id,
-					receivedAt: new Date(),
+					receivedAt: now,
 					processedByEventExtractorAt: null,
+					createdAt: now,
+					updatedAt: now,
 				},
 				{
-					id: "test-2",
+					id: "processed-1",
 					subject: "Test Email 2",
 					content: "Content 2",
 					sender: "sender@test.com",
 					userId: ctx.user.id,
-					receivedAt: new Date(),
-					processedByEventExtractorAt: new Date(),
+					receivedAt: now,
+					processedByEventExtractorAt: now,
+					createdAt: now,
+					updatedAt: now,
 				},
-			]);
+				// Add email for different user to test filtering
+				{
+					id: "other-user-1",
+					subject: "Test Email 3",
+					content: "Content 3",
+					sender: "sender@test.com",
+					userId: 999,
+					receivedAt: now,
+					processedByEventExtractorAt: null,
+					createdAt: now,
+					updatedAt: now,
+				},
+			] satisfies Email[];
+
+			await db.insert(emails).values(testEmails);
 
 			const result = await caller.emails.getUnprocessedEmails();
+
 			expect(result).toHaveLength(1);
-			expect(result[0].id).toBe("test-1");
+			expect(result[0].id).toBe("unprocessed-1");
+			expect(result[0].userId).toBe(ctx.user.id);
+			expect(result[0].processedByEventExtractorAt).toBeNull();
+		});
+
+		it("should return empty array when no unprocessed emails exist", async () => {
+			const ctx = await createTestContext();
+			const caller = createCaller(ctx);
+
+			const result = await caller.emails.getUnprocessedEmails();
+			expect(result).toEqual([]);
 		});
 	});
 
@@ -43,28 +72,46 @@ describe("emails router", () => {
 			const ctx = await createTestContext();
 			const caller = createCaller(ctx);
 
-			// Insert test email
-			await db.insert(emails).values({
-				id: "test-1",
+			const now = new Date();
+			const testEmail = {
+				id: "extract-test-1",
 				subject: "Meeting Tomorrow",
 				content: "Let's meet tomorrow at 2 PM",
 				sender: "sender@test.com",
 				userId: ctx.user.id,
+				receivedAt: now,
 				processedByEventExtractorAt: null,
-				receivedAt: new Date(),
-			});
+				createdAt: now,
+				updatedAt: now,
+			} satisfies Email;
+
+			await db.insert(emails).values(testEmail);
 
 			const result = await caller.emails.extractSuggestedEventsFromEmailById({
-				id: "test-1",
+				id: "extract-test-1",
 			});
+			console.log(result);
 
 			expect(result).toBeDefined();
+			expect(Array.isArray(result)).toBe(true);
 
-			// Verify email was marked as processed
 			const updatedEmail = await db.query.emails.findFirst({
-				where: eq(emails.id, "test-1"),
+				where: eq(emails.id, "extract-test-1"),
 			});
-			expect(updatedEmail?.processedByEventExtractorAt).toBeTruthy();
+
+			expect(updatedEmail).toBeDefined();
+			expect(updatedEmail?.processedByEventExtractorAt).toBeInstanceOf(Date);
+		});
+
+		it("should throw error for non-existent email", async () => {
+			const ctx = await createTestContext();
+			const caller = createCaller(ctx);
+
+			await expect(
+				caller.emails.extractSuggestedEventsFromEmailById({
+					id: "non-existent",
+				}),
+			).rejects.toThrow();
 		});
 	});
 
@@ -73,41 +120,66 @@ describe("emails router", () => {
 			const ctx = await createTestContext();
 			const caller = createCaller(ctx);
 
-			// Insert test email
-			await db.insert(emails).values({
-				id: "email-1",
+			const now = new Date();
+			const testEmail = {
+				id: "get-test-1",
 				subject: "Test Email",
 				content: "Test Content",
 				sender: "test@example.com",
 				userId: ctx.user.id,
-			});
+				receivedAt: now,
+				processedByEventExtractorAt: null,
+				createdAt: now,
+				updatedAt: now,
+			} satisfies Email;
+
+			await db.insert(emails).values(testEmail);
 
 			const result = await caller.emails.getEmailById({
-				id: "email-1",
+				id: "get-test-1",
 			});
 
 			expect(result).toBeDefined();
+			expect(result?.id).toBe("get-test-1");
 			expect(result?.subject).toBe("Test Email");
+			expect(result?.userId).toBe(ctx.user.id);
 		});
 
-		it("should return null for email belonging to different user", async () => {
+		it("should return undefined for email belonging to different user", async () => {
 			const ctx = await createTestContext();
 			const caller = createCaller(ctx);
 
-			// Insert test email with different userId
-			await db.insert(emails).values({
-				id: "email-1",
+			const now = new Date();
+			const testEmail = {
+				id: "other-user-email",
 				subject: "Test Email",
 				content: "Test Content",
 				sender: "test@example.com",
-				userId: 999, // Different user
-			});
+				userId: 999,
+				receivedAt: now,
+				processedByEventExtractorAt: null,
+				createdAt: now,
+				updatedAt: now,
+			} satisfies Email;
+
+			await db.insert(emails).values(testEmail);
 
 			const result = await caller.emails.getEmailById({
-				id: "email-1",
+				id: "other-user-email",
 			});
 
-			expect(result).toBeNull();
+			expect(result).toBeUndefined();
+		});
+
+		it("should return undefined for non-existent email", async () => {
+			const ctx = await createTestContext();
+			const caller = createCaller(ctx);
+
+			const result = await caller.emails.getEmailById({
+				id: "non-existent",
+			});
+
+			expect(result).toBeUndefined();
 		});
 	});
 
@@ -116,14 +188,20 @@ describe("emails router", () => {
 			const ctx = await createTestContext();
 			const caller = createCaller(ctx);
 
+			const now = new Date();
 			const testEmail = {
-				id: "email-1",
+				id: "extract-direct-1",
 				subject: "Meeting Tomorrow",
 				content: "Let's meet tomorrow at 2 PM",
 				sender: "test@example.com",
 				userId: ctx.user.id,
+				receivedAt: now,
 				processedByEventExtractorAt: null,
-			};
+				createdAt: now,
+				updatedAt: now,
+			} satisfies Email;
+
+			await db.insert(emails).values(testEmail);
 
 			const result =
 				await caller.emails.extractSuggestedEventsFromEmail(testEmail);
@@ -131,11 +209,68 @@ describe("emails router", () => {
 			expect(result).toBeDefined();
 			expect(Array.isArray(result)).toBe(true);
 
-			// Verify email was marked as processed
 			const updatedEmail = await db.query.emails.findFirst({
-				where: eq(emails.id, "email-1"),
+				where: eq(emails.id, "extract-direct-1"),
 			});
-			expect(updatedEmail?.processedByEventExtractorAt).toBeTruthy();
+
+			expect(updatedEmail).toBeDefined();
+			expect(updatedEmail?.processedByEventExtractorAt).toBeInstanceOf(Date);
+		});
+
+		it("should handle emails with no extractable events", async () => {
+			const ctx = await createTestContext();
+			const caller = createCaller(ctx);
+
+			const now = new Date();
+			const testEmail = {
+				id: "no-events-1",
+				subject: "Random Subject",
+				content: "No date or time information here",
+				sender: "test@example.com",
+				userId: ctx.user.id,
+				receivedAt: now,
+				processedByEventExtractorAt: null,
+				createdAt: now,
+				updatedAt: now,
+			} satisfies Email;
+
+			const result =
+				await caller.emails.extractSuggestedEventsFromEmail(testEmail);
+
+			expect(result).toBeDefined();
+			expect(Array.isArray(result)).toBe(true);
+			expect(result).toHaveLength(0);
+		});
+
+		it("should extract events with correct content", async () => {
+			const ctx = await createTestContext();
+			const caller = createCaller(ctx);
+
+			const now = new Date();
+			const testEmail = {
+				id: "extract-test-1",
+				subject: "Meeting Tomorrow",
+				content: "Let's meet tomorrow at 2 PM",
+				sender: "test@example.com",
+				userId: ctx.user.id,
+				receivedAt: now,
+				processedByEventExtractorAt: null,
+				createdAt: now,
+				updatedAt: now,
+			} satisfies Email;
+
+			await db.insert(emails).values(testEmail);
+
+			const result =
+				await caller.emails.extractSuggestedEventsFromEmail(testEmail);
+
+			expect(result).toBeDefined();
+			expect(Array.isArray(result)).toBe(true);
+			if (result.length > 0) {
+				expect(result[0]).toMatchObject({
+					title: expect.stringContaining("Meeting"),
+				});
+			}
 		});
 	});
 });

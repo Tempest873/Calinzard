@@ -1,4 +1,4 @@
-import { env } from "@/lib/env.mjs";
+import { env } from "@/lib/env";
 import { createTRPCContext } from "@/lib/trpc/init";
 import { appRouter } from "@/lib/trpc/routers/_app";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";

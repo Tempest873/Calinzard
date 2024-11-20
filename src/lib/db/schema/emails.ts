@@ -1,6 +1,5 @@
-import type { RouterOutputs } from "@/lib/trpc/routers/_app";
 import { nanoid } from "@/lib/utils";
-import { sql } from "drizzle-orm";
+import { type InferSelectModel, sql } from "drizzle-orm";
 import {
 	integer,
 	pgTable,
@@ -8,7 +7,7 @@ import {
 	timestamp,
 	varchar,
 } from "drizzle-orm/pg-core";
-import { createSelectSchema } from "drizzle-zod";
+import { z } from "zod";
 
 export const emails = pgTable("emails", {
 	id: varchar("id", { length: 191 })
@@ -27,10 +26,16 @@ export const emails = pgTable("emails", {
 	updatedAt: timestamp("updated_at").notNull().default(sql`now()`),
 });
 
-export const selectEmailSchema = createSelectSchema(emails);
+export const selectEmailSchema = z.object({
+	id: z.string(),
+	subject: z.string(),
+	content: z.string(),
+	sender: z.string(),
+	receivedAt: z.date(),
+	userId: z.number(),
+	processedByEventExtractorAt: z.date().nullable(),
+	createdAt: z.date(),
+	updatedAt: z.date(),
+});
 
-export type Email = typeof emails.$inferSelect;
-export type NewEmail = typeof emails.$inferInsert;
-
-// this type infers the return from getEmails() - meaning it will include any joins
-export type CompleteEmail = RouterOutputs["emails"]["getEmails"][number];
+export type Email = InferSelectModel<typeof emails>;

@@ -1,11 +1,8 @@
 import { db } from "@/lib/db";
 import { usersTable } from "@/lib/db/schema";
+import { createCaller, createTestContext } from "@/lib/trpc/test/helpers";
 import { TRPCError } from "@trpc/server";
 import { beforeEach, describe, expect, it } from "vitest";
-import {
-	createCaller,
-	createTestContext,
-} from "@/lib/trpc/test/helpers";
 
 describe("user router", () => {
 	describe("getUserById", () => {
@@ -17,12 +14,12 @@ describe("user router", () => {
 			await db.insert(usersTable).values(ctx.user);
 
 			const result = await caller.users.getUserById({
-				id: 1,
+				id: ctx.user.id,
 			});
 
 			expect(result).toBeDefined();
-			expect(result.email).toBe("test@example.com");
-			expect(result.name).toBe("Test User");
+			expect(result.email).toBe(ctx.user.email);
+			expect(result.name).toBe(ctx.user.name);
 		});
 
 		it("should throw NOT_FOUND for non-existent user", async () => {

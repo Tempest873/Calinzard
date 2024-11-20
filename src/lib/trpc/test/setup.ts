@@ -1,25 +1,36 @@
+import type { deleteSessionTokenCookie, invalidateSession } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { env } from "@/lib/env";
+import { sql } from "drizzle-orm";
 import { exec } from "node:child_process";
 import { promisify } from "node:util";
-import { db } from "@/lib/db";
-import { env } from "@/lib/env.mjs";
-import { sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 
 const execAsync = promisify(exec);
 
-beforeAll(pushSchema);
+beforeAll(async () => {
+	console.log("Starting test setup...");
+	await dropAllTables();
+	console.log("Tables dropped...");
+	await pushSchema();
+	console.log("Schema pushed...");
+});
 
 beforeEach(() => {
 	vi.clearAllMocks();
 });
 
-afterEach(truncateAllTables);
+afterEach(async () => {
+	await truncateAllTables();
+});
 
-afterAll(dropAllTables);
+afterAll(async () => {
+	await dropAllTables();
+});
 
 async function pushSchema() {
 	try {
-		await execAsync("bun run db:push", {
+		const { stdout, stderr } = await execAsync("bun run db:push", {
 			env: {
 				...process.env,
 				DATABASE_URL: env.TEST_DATABASE_URL,
@@ -32,37 +43,46 @@ async function pushSchema() {
 }
 
 async function truncateAllTables() {
-	// Disable triggers and constraints temporarily
-	await db.execute(sql`DO $$ 
-		BEGIN 
-			EXECUTE (
-				SELECT 'TRUNCATE TABLE ' || string_agg(quote_ident(tablename), ', ') || ' RESTART IDENTITY CASCADE'
-				FROM pg_tables
-				WHERE schemaname = 'public'
-			);
-		END $$;
-	`);
+	const tableSchema = db._.schema;
+	if (!tableSchema) {
+		throw new Error("Table schema not found");
+	}
+	const queries = Object.values(tableSchema).map((table) => {
+		return sql.raw(`TRUNCATE TABLE ${table.dbName} CASCADE;`);
+	});
+
+	await db.transaction(async (tx) => {
+		for (const query of queries) {
+			await tx.execute(query);
+		}
+	});
 }
 
 async function dropAllTables() {
-	// Drop all tables in a single statement, ignoring dependencies
-	await db.execute(sql`DO $$ 
-		BEGIN 
-			EXECUTE (
-				SELECT 'DROP TABLE IF EXISTS ' || string_agg(quote_ident(tablename), ', ') || ' CASCADE'
-				FROM pg_tables
-				WHERE schemaname = 'public'
-			);
-		END $$;
-	`);
+	const tableSchema = db._.schema;
+	if (!tableSchema) {
+		throw new Error("Table schema not found");
+	}
+	const queries = Object.values(tableSchema).map((table) => {
+		return sql.raw(`DROP TABLE IF EXISTS ${table.dbName} CASCADE;`);
+	});
+	await db.transaction(async (tx) => {
+		for (const query of queries) {
+			await tx.execute(query);
+		}
+	});
 }
 
-vi.mock("next/headers", () => ({
-	cookies: vi.fn(() => ({
-		get: vi.fn(),
-		getAll: vi.fn(),
-		set: vi.fn(),
-		delete: vi.fn(),
-		has: vi.fn(),
-	})),
-}));
+vi.mock("@/lib/auth", async () => {
+	const actual =
+		await vi.importActual<typeof import("@/lib/auth")>("@/lib/auth");
+	return {
+		...actual,
+		invalidateSession: vi
+			.fn<typeof invalidateSession>()
+			.mockResolvedValue(undefined),
+		deleteSessionTokenCookie: vi
+			.fn<typeof deleteSessionTokenCookie>()
+			.mockResolvedValue(undefined),
+	};
+});

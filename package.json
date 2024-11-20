@@ -18,6 +18,7 @@
 		"db:check": "drizzle-kit check",
 		"knip": "knip-bun",
 		"test": "NODE_ENV=test vitest",
+		"test:watch": "NODE_ENV=test vitest --watch",
 		"coverage": "NODE_ENV=test vitest run --coverage"
 	},
 	"dependencies": {

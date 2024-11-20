@@ -10,7 +10,7 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { db } from "./db";
 import { sessionsTable, usersTable } from "./db/schema/auth";
-import { env } from "./env.mjs";
+import { env } from "./env";
 
 export function generateSessionToken(): string {
 	const bytes = new Uint8Array(20);

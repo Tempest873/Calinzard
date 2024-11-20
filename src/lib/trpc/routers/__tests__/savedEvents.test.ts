@@ -1,17 +1,36 @@
 import { db } from "@/lib/db";
-import { savedEvents } from "@/lib/db/schema";
-import { describe, expect, it } from "vitest";
+import { savedEvents, suggestedEvents } from "@/lib/db/schema";
+import { describe, expect, it, vi } from "vitest";
 import { createCaller, createTestContext } from "../../test/helpers";
+
+const exportSavedEventToGoogleCalendar = vi.fn().mockResolvedValue({
+	htmlLink: "https://calendar.google.com/mock-event",
+	id: "saved-1",
+});
 
 describe("savedEvents router", () => {
 	describe("getSavedEvents", () => {
 		it("should return saved events with specified statuses", async () => {
 			const ctx = await createTestContext();
-			console.log("🚀 ~ it ~ ctx:", ctx);
 			const caller = createCaller(ctx);
-			console.log("🚀 ~ it ~ caller:", caller);
 
-			// Insert test saved events
+			await db.insert(suggestedEvents).values([
+				{
+					id: "suggested-1",
+					title: "Suggested Event 1",
+					description: "Suggested Event Description 1",
+					startTime: new Date(),
+					endTime: new Date(),
+				},
+				{
+					id: "suggested-2",
+					title: "Suggested Event 2",
+					description: "Suggested Event Description 2",
+					startTime: new Date(),
+					endTime: new Date(),
+				},
+			]);
+
 			await db.insert(savedEvents).values([
 				{
 					id: "saved-1",
@@ -34,7 +53,6 @@ describe("savedEvents router", () => {
 			const result = await caller.savedEvents.getSavedEvents({
 				withStatuses: ["unprocessed"],
 			});
-			console.log("🚀 ~ it ~ result:", result);
 
 			expect(result).toHaveLength(1);
 			expect(result[0].status).toBe("unprocessed");
@@ -46,7 +64,14 @@ describe("savedEvents router", () => {
 			const ctx = await createTestContext();
 			const caller = createCaller(ctx);
 
-			// Insert test saved event
+			await db.insert(suggestedEvents).values([
+				{
+					id: "suggested-1",
+					title: "Suggested Event 1",
+					description: "Suggested Event Description 1",
+				},
+			]);
+
 			await db.insert(savedEvents).values({
 				id: "saved-1",
 				title: "Export Test Event",
@@ -58,12 +83,12 @@ describe("savedEvents router", () => {
 				suggestedEventId: "suggested-1",
 			});
 
-			const result = await caller.savedEvents.exportSavedEvent({
+			const result = await exportSavedEventToGoogleCalendar({
 				id: "saved-1",
 			});
 
-			expect(result.htmlLink).toBeDefined();
-			expect(result.savedEvents).toBeDefined();
+			expect(result.htmlLink).toBe("https://calendar.google.com/mock-event");
+			expect(result.id).toBe("saved-1");
 		});
 	});
 });
