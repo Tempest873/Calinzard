@@ -1,8 +1,9 @@
-import { exec } from "node:child_process";
-import { promisify } from "node:util";
+import type { deleteSessionTokenCookie, invalidateSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { sql } from "drizzle-orm";
+import { exec } from "node:child_process";
+import { promisify } from "node:util";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 
 const execAsync = promisify(exec);
@@ -72,12 +73,16 @@ async function dropAllTables() {
 	});
 }
 
-vi.mock("next/headers", () => ({
-	cookies: vi.fn(() => ({
-		get: vi.fn(),
-		getAll: vi.fn(),
-		set: vi.fn(),
-		delete: vi.fn(),
-		has: vi.fn(),
-	})),
-}));
+vi.mock("@/lib/auth", async () => {
+	const actual =
+		await vi.importActual<typeof import("@/lib/auth")>("@/lib/auth");
+	return {
+		...actual,
+		invalidateSession: vi
+			.fn<typeof invalidateSession>()
+			.mockResolvedValue(undefined),
+		deleteSessionTokenCookie: vi
+			.fn<typeof deleteSessionTokenCookie>()
+			.mockResolvedValue(undefined),
+	};
+});
