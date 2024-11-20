@@ -1,13 +1,13 @@
 "use client";
-import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
+	DropdownMenuGroup,
 	DropdownMenuItem,
-	DropdownMenuTrigger,
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
-	DropdownMenuGroup,
+	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
 	Sidebar,
@@ -23,25 +23,17 @@ import {
 import type { User } from "@/lib/db/schema/auth";
 import { trpc } from "@/lib/trpc/client";
 import {
+	BadgeCheck,
 	BookmarkIcon,
 	CalendarIcon,
-	ChevronUp,
+	ChevronsUpDown,
 	CogIcon,
-	HomeIcon,
+	LogOut,
 	MailIcon,
 	RocketIcon,
-	User2,
 	UserIcon,
 } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-	BadgeCheck,
-	Bell,
-	ChevronsUpDown,
-	CreditCard,
-	LogOut,
-} from "lucide-react";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/router";
 
 const items = [
 	{
@@ -77,9 +69,10 @@ const items = [
 ];
 
 export function AppSidebar({ user }: { user: User }) {
+	const router = useRouter();
 	const { mutate: signOut, isPending } = trpc.auth.signOut.useMutation({
 		onSuccess: () => {
-			redirect("/sign-in");
+			router.push("/sign-in");
 		},
 	});
 	return (
