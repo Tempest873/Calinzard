@@ -76,10 +76,14 @@ psql postgres
 # Create test database and user (run these commands in psql)
 CREATE DATABASE vitest_db;
 CREATE USER "user" WITH PASSWORD 'pass';
-GRANT ALL PRIVILEGES ON DATABASE vitest_db TO "user";
+\c vitest_db
+GRANT ALL PRIVILEGES ON SCHEMA public TO "user";
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO "user";
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO "user";
 ```
 
 4. Verify connection:
+
 ```bash
 psql -U user -d vitest_db -h localhost
 # When prompted, enter the password: pass
