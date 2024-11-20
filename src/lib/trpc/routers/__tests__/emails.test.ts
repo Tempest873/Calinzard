@@ -13,6 +13,7 @@ describe("emails router", () => {
 			// Insert test emails with all required fields
 			await db.insert(emails).values([
 				{
+					id: "test-1",
 					subject: "Test Email 1",
 					content: "Content 1",
 					sender: "sender@test.com",
@@ -21,6 +22,7 @@ describe("emails router", () => {
 					processedByEventExtractorAt: null,
 				},
 				{
+					id: "test-2",
 					subject: "Test Email 2",
 					content: "Content 2",
 					sender: "sender@test.com",
