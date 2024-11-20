@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { describe, expect, it, vi } from "vitest";
 import { createCaller, createTestContext } from "../../test/helpers";
 
+vi.mock("@/lib/api/gmails/getGmailsAfterDate");
+
 describe("gmail router", () => {
 	describe("insertGmailsAfterDateIntoDatabase", () => {
 		it("should fetch and insert new emails", async () => {
