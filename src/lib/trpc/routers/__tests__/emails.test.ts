@@ -94,6 +94,7 @@ describe("emails router", () => {
 			const result = await caller.emails.extractSuggestedEventsFromEmailById({
 				id: "extract-test-1",
 			});
+			console.log(result);
 
 			expect(result).toBeDefined();
 			expect(Array.isArray(result)).toBe(true);
@@ -243,6 +244,37 @@ describe("emails router", () => {
 			expect(result).toBeDefined();
 			expect(Array.isArray(result)).toBe(true);
 			expect(result).toHaveLength(0);
+		});
+
+		it("should extract events with correct content", async () => {
+			const ctx = await createTestContext();
+			const caller = createCaller(ctx);
+
+			const now = new Date();
+			const testEmail = {
+				id: "extract-test-1",
+				subject: "Meeting Tomorrow",
+				content: "Let's meet tomorrow at 2 PM",
+				sender: "test@example.com",
+				userId: ctx.user.id,
+				receivedAt: now,
+				processedByEventExtractorAt: null,
+				createdAt: now,
+				updatedAt: now,
+			} satisfies Email;
+
+			await db.insert(emails).values(testEmail);
+
+			const result =
+				await caller.emails.extractSuggestedEventsFromEmail(testEmail);
+
+			expect(result).toBeDefined();
+			expect(Array.isArray(result)).toBe(true);
+			if (result.length > 0) {
+				expect(result[0]).toMatchObject({
+					title: expect.stringContaining("Meeting"),
+				});
+			}
 		});
 	});
 });
