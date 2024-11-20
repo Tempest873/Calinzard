@@ -1,14 +1,10 @@
 import { db } from "@/lib/db";
 import { type Email, emails } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { createCaller, createTestContext } from "../../test/helpers";
 
 describe("emails router", () => {
-	beforeEach(async () => {
-		await db.delete(emails);
-	});
-
 	describe("getUnprocessedEmails", () => {
 		it("should return only unprocessed emails for the user", async () => {
 			const ctx = await createTestContext();
