@@ -1,7 +1,7 @@
 import { exec } from "node:child_process";
 import { promisify } from "node:util";
 import { db } from "@/lib/db";
-import { env } from "@/lib/env.mjs";
+import { env } from "@/lib/env";
 import { sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 

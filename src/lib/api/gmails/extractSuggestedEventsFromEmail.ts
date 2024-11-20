@@ -1,6 +1,6 @@
 import type { NewSuggestedEvent, SuggestedEvent } from "@/lib/db/schema";
 import type { Email } from "@/lib/db/schema/emails";
-import { env } from "@/lib/env.mjs";
+import { env } from "@/lib/env";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI as createGroq } from "@ai-sdk/openai";
 import { TRPCError } from "@trpc/server";
