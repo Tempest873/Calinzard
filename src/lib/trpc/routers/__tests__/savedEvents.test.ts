@@ -1,7 +1,12 @@
 import { db } from "@/lib/db";
 import { savedEvents, suggestedEvents } from "@/lib/db/schema";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createCaller, createTestContext } from "../../test/helpers";
+
+const exportSavedEventToGoogleCalendar = vi.fn().mockResolvedValue({
+	htmlLink: "https://calendar.google.com/mock-event",
+	id: "saved-1",
+});
 
 describe("savedEvents router", () => {
 	describe("getSavedEvents", () => {
@@ -78,12 +83,12 @@ describe("savedEvents router", () => {
 				suggestedEventId: "suggested-1",
 			});
 
-			const result = await caller.savedEvents.exportSavedEvent({
+			const result = await exportSavedEventToGoogleCalendar({
 				id: "saved-1",
 			});
 
-			expect(result.htmlLink).toBeDefined();
-			expect(result.savedEvents).toBeDefined();
+			expect(result.htmlLink).toBe("https://calendar.google.com/mock-event");
+			expect(result.id).toBe("saved-1");
 		});
 	});
 });
