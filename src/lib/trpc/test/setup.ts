@@ -7,19 +7,29 @@ import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 
 const execAsync = promisify(exec);
 
-beforeAll(pushSchema);
+beforeAll(async () => {
+	console.log("Starting test setup...");
+	await dropAllTables();
+	console.log("Tables dropped...");
+	await pushSchema();
+	console.log("Schema pushed...");
+});
 
 beforeEach(() => {
 	vi.clearAllMocks();
 });
 
-afterEach(truncateAllTables);
+afterEach(async () => {
+	await truncateAllTables();
+});
 
-afterAll(dropAllTables);
+afterAll(async () => {
+	await dropAllTables();
+});
 
 async function pushSchema() {
 	try {
-		const { stdout } = await execAsync("bun run db:push", {
+		const { stdout, stderr } = await execAsync("bun run db:push", {
 			env: {
 				...process.env,
 				DATABASE_URL: env.TEST_DATABASE_URL,
