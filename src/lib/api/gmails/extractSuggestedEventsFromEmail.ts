@@ -137,9 +137,7 @@ Ensure that your output strictly follows the format specified above, as it will 
 	return object;
 }
 
-export async function extractSuggestedEventsFromEmail(
-	email: Email,
-): Promise<SuggestedEvent[]> {
+export async function extractSuggestedEventsFromEmail(email: Email) {
 	try {
 		const { content, ...metadata } = email;
 		if (!content) return [];
