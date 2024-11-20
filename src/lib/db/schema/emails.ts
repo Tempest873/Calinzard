@@ -1,6 +1,5 @@
-import type { RouterOutputs } from "@/lib/trpc/routers/_app";
 import { nanoid } from "@/lib/utils";
-import { InferSelectModel, sql } from "drizzle-orm";
+import { type InferSelectModel, sql } from "drizzle-orm";
 import {
 	integer,
 	pgTable,
