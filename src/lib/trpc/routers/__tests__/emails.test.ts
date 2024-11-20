@@ -96,6 +96,7 @@ describe("emails router", () => {
 
 			// Insert test email with different userId
 			await db.insert(emails).values({
+				id: "email-1",
 				subject: "Test Email",
 				content: "Test Content",
 				sender: "test@example.com",
@@ -108,7 +109,7 @@ describe("emails router", () => {
 				id: "email-1",
 			});
 
-			expect(result).toBeNull();
+			expect(result).toBeUndefined();
 		});
 	});
 
