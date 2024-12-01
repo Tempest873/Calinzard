@@ -143,18 +143,7 @@ export const getCurrentSession = cache(
 	},
 );
 
-const getBaseUrl = () => {
-	if (env.VERCEL_URL) {
-		return `https://${env.VERCEL_URL}`;
-	}
-	if (env.BASE_URL) {
-		return env.BASE_URL;
-	}
-	return "http://localhost:3000";
-};
-
-const baseUrl = getBaseUrl();
-console.log("🚀 ~ baseUrl:", baseUrl);
+const baseUrl = env.BASE_URL ?? "http://localhost:3000";
 
 export const google = new Google(
 	env.GOOGLE_CLIENT_ID,
