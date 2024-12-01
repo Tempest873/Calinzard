@@ -11,6 +11,10 @@ Calinzard is an AI-powered email assistant that automatically extracts event inf
 
 No more manual data entry, no more missed opportunities. Calinzard ensures you're always in the loop, saving you hours each week and helping you stay on top of your busy student life.
 
+## Live Demo
+
+Try out Calinzard here: [Live Demo](https://f24-calinzard-bradenwong.vercel.app)
+
 ## Getting Started
 
 First, run the development server:
@@ -162,13 +166,6 @@ Once your test database is set up, you can run the test suite:
 ```bash
 bun run test
 ```
-
-To generate and view a coverage report:
-```bash
-bun run coverage    # Generates coverage report
-```
-
-Note: Coverage reports may show lower percentages than expected, as many TypeScript files contain React components and UI-related code that are challenging to test traditionally. This is normal for frontend applications, where visual and interactive elements often require specialized testing approaches beyond unit tests.
 
 This will execute all tests using Vitest. The test suite includes:
 - Email processing and extraction tests
