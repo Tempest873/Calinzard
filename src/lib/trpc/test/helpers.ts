@@ -2,14 +2,14 @@ import type { Session, User } from "@/lib/db/schema";
 import { createCallerFactory } from "../init";
 import { appRouter } from "../routers/_app";
 
-export const TEST_USER: User = {
+const TEST_USER: User = {
 	id: 1,
 	email: "test@example.com",
 	name: "Test User",
 	googleId: "test-google-id",
 };
 
-export const TEST_SESSION: Session = {
+const TEST_SESSION: Session = {
 	id: "test-session-id",
 	userId: TEST_USER.id,
 	expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
