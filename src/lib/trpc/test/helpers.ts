@@ -1,13 +1,4 @@
-import { db } from "@/lib/db";
-import {
-	type Session,
-	type User,
-	emails,
-	savedEvents,
-	schedules,
-	suggestedEvents,
-	usersTable,
-} from "@/lib/db/schema";
+import type { Session, User } from "@/lib/db/schema";
 import { createCallerFactory } from "../init";
 import { appRouter } from "../routers/_app";
 
