@@ -102,7 +102,7 @@ export async function invalidateSession(sessionId: string): Promise<void> {
 	await db.delete(sessionsTable).where(eq(sessionsTable.id, sessionId));
 }
 
-export type SessionValidationResult =
+type SessionValidationResult =
 	| { session: Session; user: User }
 	| { session: null; user: null };
 
