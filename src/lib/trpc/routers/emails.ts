@@ -1,3 +1,9 @@
+/**
+ * Email Processing Router
+ * Handles email retrieval and event extraction operations.
+ * Manages the processing of emails to extract potential calendar events.
+ */
+
 import { db } from "@/lib/db/index";
 import { emails, selectEmailSchema } from "@/lib/db/schema/emails";
 import { and, eq, isNull } from "drizzle-orm";
@@ -7,7 +13,15 @@ import { extractSuggestedEventsFromEmail } from "@/lib/api/gmails/extractSuggest
 import { suggestedEvents } from "@/lib/db/schema/suggestedEvents";
 import { TRPCError } from "@trpc/server";
 
+/**
+ * Email Router Configuration
+ * Provides endpoints for email management and event extraction.
+ */
 export const emailsRouter = createTRPCRouter({
+	/**
+	 * Get Unprocessed Emails
+	 * Retrieves all emails that haven't been processed by the event extractor.
+	 */
 	getUnprocessedEmails: protectedProcedure.query(async ({ ctx: { user } }) => {
 		const allUnprocessedEmails = await db.query.emails.findMany({
 			where: and(
@@ -17,6 +31,11 @@ export const emailsRouter = createTRPCRouter({
 		});
 		return allUnprocessedEmails;
 	}),
+
+	/**
+	 * Get Email by ID
+	 * Retrieves a specific email by its ID for the current user.
+	 */
 	getEmailById: protectedProcedure
 		.input(z.object({ id: z.string() }))
 		.query(async ({ input: { id }, ctx: { user } }) => {
@@ -25,6 +44,11 @@ export const emailsRouter = createTRPCRouter({
 			});
 			return maybeEmail;
 		}),
+
+	/**
+	 * Extract Events from Email by ID
+	 * Processes a specific email to extract potential calendar events.
+	 */
 	extractSuggestedEventsFromEmailById: protectedProcedure
 		.input(z.object({ id: z.string() }))
 		.mutation(async ({ input: { id }, ctx: { user } }) => {
@@ -52,6 +76,11 @@ export const emailsRouter = createTRPCRouter({
 				.where(eq(emails.id, id));
 			return extractedEvents;
 		}),
+
+	/**
+	 * Extract Events from Email
+	 * Processes an email object to extract potential calendar events.
+	 */
 	extractSuggestedEventsFromEmail: protectedProcedure
 		.input(selectEmailSchema)
 		.mutation(async ({ input: email }) => {

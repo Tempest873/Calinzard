@@ -6,7 +6,7 @@ export default defineConfig({
 		coverage: {
 			provider: "v8", // or 'istanbul'
 			reporter: ["text", "json", "html"],
-			include: ["src/**"],
+			include: ["src/**/*.ts"],
 			exclude: ["src/lib/trpc/test/**"],
 		},
 		setupFiles: ["./src/lib/trpc/test/setup.ts"],
