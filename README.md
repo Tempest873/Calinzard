@@ -5,7 +5,7 @@
 Calinzard is an AI-powered email assistant that automatically extracts event information from your inbox and syncs it with your calendar. Here's how it works:
 
 1. Securely connects to students' Gmail accounts via OAuth.
-2. Utilizes Llama 3.1 8B to analyze emails and extract event information.
+2. Utilizes GPT-3.5 through the Vercel AI SDK to analyze emails and extract event information.
 3. Presents a categorized, curated list of academic and extracurricular opportunities.
 4. With one click, syncs approved events to Google Calendar.
 
@@ -43,7 +43,7 @@ In today's fast-paced academic environment, students are inundated with emails a
 - Next.js 15 with React for a dynamic, responsive frontend
 - tRPC and TanStack Query for end-to-end typesafe data management
 - Supabase for real-time database capabilities and authentication
-- Vercel AI SDK integrated with Llama 3.1 8B for powerful, efficient text analysis
+- Vercel AI SDK integrated with GPT-3.5 for powerful, efficient text analysis
 - Gmail and GCal APIs for secure email and calendar integration
 - Cloudflare Workers and Pages for serverless processing, API interactions, and orchestrating data flow between services
 
