@@ -13,7 +13,7 @@ No more manual data entry, no more missed opportunities. Calinzard ensures you'r
 
 ## Live Demo
 
-Try out Calinzard here: [Live Demo](https://f24-calinzard-bradenwong.vercel.app)
+Try out Calinzard here: [Live Demo](https://email.yaleapps.com)
 
 ## Getting Started
 
