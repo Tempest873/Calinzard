@@ -18,6 +18,7 @@ export const env = createEnv({
 		// GOOGLE_GENERATIVE_AI_API_KEY: z.string().min(1),
 		// GROQ_API_KEY: z.string().min(1),
 		BASE_URL: z.string().min(1),
+		VERCEL_URL: z.string().optional(),
 	},
 	experimental__runtimeEnv: {
 		// NEXT_PUBLIC_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_PUBLISHABLE_KEY,
