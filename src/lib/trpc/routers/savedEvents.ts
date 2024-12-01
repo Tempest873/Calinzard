@@ -1,3 +1,9 @@
+/**
+ * Saved Events Router
+ * Handles operations for user-saved calendar events.
+ * Manages the lifecycle of events from suggestion to calendar integration.
+ */
+
 import { db } from "@/lib/db/index";
 import { type SavedEvent, savedEvents } from "@/lib/db/schema/savedEvents";
 import { suggestedEvents } from "@/lib/db/schema/suggestedEvents";
@@ -7,7 +13,15 @@ import { google } from "googleapis";
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "../init";
 
+/**
+ * Saved Events Router Configuration
+ * Provides endpoints for managing saved events and calendar integration.
+ */
 export const savedEventsRouter = createTRPCRouter({
+	/**
+	 * Get Saved Events
+	 * Retrieves saved events filtered by their status.
+	 */
 	getSavedEvents: protectedProcedure
 		.input(
 			z.object({
@@ -21,6 +35,11 @@ export const savedEventsRouter = createTRPCRouter({
 				.where(inArray(savedEvents.status, withStatuses));
 			return filteredSavedEvents;
 		}),
+
+	/**
+	 * Get Saved Event by ID
+	 * Retrieves a specific saved event with its associated suggested event.
+	 */
 	getSavedEventById: protectedProcedure
 		.input(z.object({ id: z.string() }))
 		.query(async ({ input: { id: savedEventId }, ctx: { user } }) => {
@@ -41,6 +60,11 @@ export const savedEventsRouter = createTRPCRouter({
 			const s = { ...row.savedEvent, suggestedEvent: row.suggestedEvent };
 			return { savedEvent: s };
 		}),
+
+	/**
+	 * Export Saved Event
+	 * Exports a single saved event to Google Calendar.
+	 */
 	exportSavedEvent: protectedProcedure
 		.input(z.object({ id: z.string() }))
 		.mutation(async ({ input: { id }, ctx: { session } }) => {
@@ -62,6 +86,11 @@ export const savedEventsRouter = createTRPCRouter({
 			});
 			return { savedEvents: matchingSavedEvent, htmlLink };
 		}),
+
+	/**
+	 * Bulk Export Saved Events
+	 * Exports multiple saved events to Google Calendar.
+	 */
 	bulkExportSavedEvents: protectedProcedure
 		.input(z.object({ ids: z.array(z.string()) }))
 		.mutation(async ({ input: { ids }, ctx: { session } }) => {
@@ -80,6 +109,7 @@ export const savedEventsRouter = createTRPCRouter({
 		}),
 });
 
+/** Helper function to add events to Google Calendar */
 async function addEventsToCalendar({
 	userToken,
 	events,
