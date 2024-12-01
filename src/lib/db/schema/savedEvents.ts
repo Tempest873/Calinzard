@@ -1,4 +1,8 @@
-import type { RouterOutputs } from "@/lib/trpc/routers/_app";
+/**
+ * Saved Events Schema
+ * Manages user-saved events that have been processed and confirmed.
+ */
+
 import { nanoid } from "@/lib/utils";
 import { sql } from "drizzle-orm";
 import {
@@ -10,6 +14,24 @@ import {
 } from "drizzle-orm/pg-core";
 import { suggestedEvents } from "./suggestedEvents";
 
+/**
+ * Saved Events Table Schema
+ * Stores events that users have saved to their personal calendar.
+ *
+ * @property id - Unique identifier generated using nanoid
+ * @property title - Event title
+ * @property description - Detailed event description
+ * @property startTime - Event start datetime
+ * @property endTime - Event end datetime
+ * @property location - Physical or virtual event location
+ * @property registrationLink - URL for event registration
+ * @property associatedOrganization - Organization hosting the event
+ * @property suggestedEventId - Reference to the original suggested event
+ * @property userId - Foreign key to the users table
+ * @property status - Event processing status (unprocessed/approved/rejected)
+ * @property createdAt - Record creation timestamp
+ * @property updatedAt - Record last update timestamp
+ */
 export const savedEvents = pgTable("saved_events", {
 	id: varchar({ length: 191 })
 		.primaryKey()
@@ -34,9 +56,4 @@ export const savedEvents = pgTable("saved_events", {
 	updatedAt: timestamp("updated_at").notNull().default(sql`now()`),
 });
 
-// Types for savedEvents - used to type API request params and within Components
 export type SavedEvent = typeof savedEvents.$inferSelect;
-
-// this type infers the return from getSavedEvents() - meaning it will include any joins
-export type CompleteSavedEvent =
-	RouterOutputs["savedEvents"]["getSavedEvents"]["savedEvents"][number];

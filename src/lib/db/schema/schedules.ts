@@ -1,4 +1,9 @@
-import { nanoid, timestamps } from "@/lib/utils";
+/**
+ * Schedules Schema
+ * Manages user schedules and calendar organization.
+ */
+
+import { nanoid } from "@/lib/utils";
 import { sql } from "drizzle-orm";
 import {
 	integer,
@@ -7,8 +12,17 @@ import {
 	timestamp,
 	varchar,
 } from "drizzle-orm/pg-core";
-import { createSelectSchema } from "drizzle-zod";
 
+/**
+ * Schedules Table Schema
+ * Stores user-created schedules for organizing events.
+ *
+ * @property id - Unique identifier generated using nanoid
+ * @property title - Schedule title/name
+ * @property userId - Foreign key to the users table
+ * @property createdAt - Record creation timestamp
+ * @property updatedAt - Record last update timestamp
+ */
 export const schedules = pgTable("schedules", {
 	id: varchar("id", { length: 191 })
 		.primaryKey()
@@ -19,8 +33,3 @@ export const schedules = pgTable("schedules", {
 	createdAt: timestamp("created_at").notNull().default(sql`now()`),
 	updatedAt: timestamp("updated_at").notNull().default(sql`now()`),
 });
-
-// Schema for schedules - used to validate API requests
-const baseSchema = createSelectSchema(schedules).omit(timestamps);
-
-export const scheduleIdSchema = baseSchema.pick({ id: true });

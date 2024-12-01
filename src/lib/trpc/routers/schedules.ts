@@ -1,6 +1,6 @@
 import { db } from "@/lib/db/index";
-import { scheduleIdSchema, schedules } from "@/lib/db/schema/schedules";
-import { and, eq } from "drizzle-orm";
+import { schedules } from "@/lib/db/schema/schedules";
+import { eq } from "drizzle-orm";
 import { createTRPCRouter, protectedProcedure } from "../init";
 
 export const schedulesRouter = createTRPCRouter({
