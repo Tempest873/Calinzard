@@ -1,25 +1,15 @@
-import type { NewSuggestedEvent, SuggestedEvent } from "@/lib/db/schema";
+import type { NewSuggestedEvent } from "@/lib/db/schema";
 import type { Email } from "@/lib/db/schema/emails";
 import { env } from "@/lib/env";
-import { createGoogleGenerativeAI } from "@ai-sdk/google";
-import { createOpenAI as createGroq, createOpenAI } from "@ai-sdk/openai";
+import { createOpenAI } from "@ai-sdk/openai";
 import { TRPCError } from "@trpc/server";
 import { generateObject, JSONParseError, TypeValidationError } from "ai";
 import { parseDate } from "chrono-node";
-import { z } from "zod";
-import { encode, decode } from "gpt-tokenizer";
 import { format } from "date-fns";
+import { decode, encode } from "gpt-tokenizer";
+import { z } from "zod";
 
 const API_TOKEN_LIMIT = 12_000;
-
-const groq = createGroq({
-	baseURL: "https://api.groq.com/openai/v1",
-	apiKey: env.GROQ_API_KEY,
-});
-
-const google = createGoogleGenerativeAI({
-	apiKey: env.GOOGLE_GENERATIVE_AI_API_KEY,
-});
 
 const openAI = createOpenAI({
 	apiKey: env.OPENAI_API_KEY,
