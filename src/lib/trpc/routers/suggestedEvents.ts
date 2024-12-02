@@ -8,7 +8,7 @@ import { db } from "@/lib/db/index";
 import { savedEvents } from "@/lib/db/schema";
 import { suggestedEvents } from "@/lib/db/schema/suggestedEvents";
 import { nanoid } from "@/lib/utils";
-import { eq, inArray } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "../init";
 
@@ -28,10 +28,10 @@ export const suggestedEventsRouter = createTRPCRouter({
 			}),
 		)
 		.query(async ({ input: { withStatuses } }) => {
-			const filteredSuggestedEvents = await db
-				.select()
-				.from(suggestedEvents)
-				.where(inArray(suggestedEvents.status, withStatuses));
+			const filteredSuggestedEvents = await db.query.suggestedEvents.findMany({
+				where: inArray(suggestedEvents.status, withStatuses),
+				orderBy: desc(suggestedEvents.startTime),
+			});
 			return filteredSuggestedEvents;
 		}),
 

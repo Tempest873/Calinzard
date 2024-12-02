@@ -4,14 +4,14 @@
  * Manages the processing of emails to extract potential calendar events.
  */
 
+import { extractSuggestedEventsFromEmail } from "@/lib/api/gmails/extractSuggestedEventsFromEmail";
 import { db } from "@/lib/db/index";
 import { emails, selectEmailSchema } from "@/lib/db/schema/emails";
-import { and, eq, isNull } from "drizzle-orm";
-import { z } from "zod";
-import { createTRPCRouter, protectedProcedure } from "../init";
-import { extractSuggestedEventsFromEmail } from "@/lib/api/gmails/extractSuggestedEventsFromEmail";
 import { suggestedEvents } from "@/lib/db/schema/suggestedEvents";
 import { TRPCError } from "@trpc/server";
+import { and, desc, eq, isNull } from "drizzle-orm";
+import { z } from "zod";
+import { createTRPCRouter, protectedProcedure } from "../init";
 
 /**
  * Email Router Configuration
@@ -28,6 +28,7 @@ export const emailsRouter = createTRPCRouter({
 				eq(emails.userId, user.id),
 				isNull(emails.processedByEventExtractorAt),
 			),
+			orderBy: desc(emails.receivedAt),
 		});
 		return allUnprocessedEmails;
 	}),

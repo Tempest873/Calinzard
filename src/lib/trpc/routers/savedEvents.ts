@@ -8,7 +8,7 @@ import { db } from "@/lib/db/index";
 import { type SavedEvent, savedEvents } from "@/lib/db/schema/savedEvents";
 import { suggestedEvents } from "@/lib/db/schema/suggestedEvents";
 import { TRPCError } from "@trpc/server";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { google } from "googleapis";
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "../init";
@@ -96,6 +96,7 @@ export const savedEventsRouter = createTRPCRouter({
 		.mutation(async ({ input: { ids }, ctx: { session } }) => {
 			const selectedSavedEvents = await db.query.savedEvents.findMany({
 				where: inArray(savedEvents.id, ids),
+				orderBy: desc(savedEvents.startTime),
 			});
 			await db
 				.update(savedEvents)
