@@ -69,12 +69,19 @@ function parseEmail(email: gmail_v1.Schema$Message) {
 
 		const multipartMessage = payload.parts;
 		if (multipartMessage) {
-			const textPart = multipartMessage.find(
-				(part) =>
-					part.mimeType === "text/plain" || part.mimeType === "text/html",
+			// Prefer plain text over html
+			const plainTextPart = multipartMessage.find(
+				(part) => part.mimeType === "text/plain",
 			);
-			if (textPart?.body?.data) {
-				return decodeBody(textPart.body.data);
+			if (plainTextPart?.body?.data) {
+				return decodeBody(plainTextPart.body.data);
+			}
+			// Fall back to text/html if plain text is not available
+			const htmlPart = multipartMessage.find(
+				(part) => part.mimeType === "text/html",
+			);
+			if (htmlPart?.body?.data) {
+				return decodeBody(htmlPart.body.data);
 			}
 		}
 
