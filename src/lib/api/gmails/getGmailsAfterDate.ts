@@ -86,22 +86,35 @@ function getMessageBody(payload: gmail_v1.Schema$MessagePart | undefined) {
 
 	const multipartMessage = payload.parts;
 	if (multipartMessage) {
-		// Prefer plain text over html
-		const plainTextPart = multipartMessage.find(
-			(part) => part.mimeType === "text/plain",
-		);
-		if (plainTextPart?.body?.data) {
-			return decodeBody(plainTextPart.body.data);
-		}
-		// Fall back to text/html if plain text is not available
-		const htmlPart = multipartMessage.find(
-			(part) => part.mimeType === "text/html",
-		);
-		if (htmlPart?.body?.data) {
-			return decodeBody(htmlPart.body.data);
-		}
+		return getTextFromMultipartMessage(multipartMessage);
 	}
 
+	return "";
+}
+
+function getTextFromMultipartMessage(
+	multipartMessage: gmail_v1.Schema$MessagePart[],
+) {
+	const multipartAlternativePart = multipartMessage.find(
+		(part) => part.mimeType === "multipart/alternative",
+	);
+	if (multipartAlternativePart?.parts) {
+		return getTextFromMultipartMessage(multipartAlternativePart.parts);
+	}
+
+	const plainTextPart = multipartMessage.find(
+		(part) => part.mimeType === "text/plain",
+	);
+	if (plainTextPart?.body?.data) {
+		return decodeBody(plainTextPart.body.data);
+	}
+
+	const htmlPart = multipartMessage.find(
+		(part) => part.mimeType === "text/html",
+	);
+	if (htmlPart?.body?.data) {
+		return decodeBody(htmlPart.body.data);
+	}
 	return "";
 }
 
