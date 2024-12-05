@@ -15,7 +15,7 @@ No more manual data entry, no more missed opportunities. Calinzard ensures you'r
 
 Try out Calinzard here: [Live Demo](https://email.yaleapps.com)
 
-https://github.com/user-attachments/assets/5e941e92-4466-48ee-9554-c0002c88a3e0
+[![Video Title](https://img.youtube.com/vi/rUgYOApOdhQ/0.jpg)](https://www.youtube.com/watch?v=rUgYOApOdhQ)
 
 ## Getting Started
 
